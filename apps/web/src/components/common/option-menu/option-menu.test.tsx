@@ -72,7 +72,7 @@ describe("OptionMenu", () => {
         placeholder="Change status"
         options={[
           { value: "eingang", label: "Eingang", disabled: true },
-          { value: "unbearbeitet", label: "Unbearbeitet" },
+          { value: "unbearbeitet", label: "Qualifizierung" },
         ]}
         onSelect={onSelect}
       />,

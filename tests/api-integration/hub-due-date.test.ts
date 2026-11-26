@@ -21,8 +21,9 @@ import {
 } from "./helpers/hub-scope-fixture";
 
 // Pegasus fork (PEGA-66): the Hub runs the 48-hour deadline of a lead in
-// "Unbearbeitet" by setting and clearing the card's due date with the API key
-// of its system account. Neither a column lock nor a Hub right may stop it.
+// "Qualifizierung" (slug unbearbeitet) by setting and clearing the card's due
+// date with the API key of its system account. Neither a column lock nor a Hub
+// right may stop it.
 
 // Background notifications would race the next test's TRUNCATE.
 vi.mock(

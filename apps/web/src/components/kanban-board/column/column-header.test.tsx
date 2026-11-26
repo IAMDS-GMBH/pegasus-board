@@ -129,7 +129,7 @@ it("shows the lock hint and offers no new card in a locked column", () => {
 it("shows no lock hint on an unlocked column", () => {
   const column = {
     id: "unbearbeitet",
-    name: "Unbearbeitet",
+    name: "Qualifizierung",
     slug: "unbearbeitet",
     isFinal: false,
     isLocked: false,

@@ -29,19 +29,26 @@ import {
   syncPreviewSchema,
 } from "./schema";
 
-const access = [
+const read = [
   workspaceAccess.fromProject("projectId"),
   requireWorkspacePermission({ project: ["read"], task: ["read"] }),
-  // Sync scope lists tasks across the whole project.
-  denyTaskScoped,
 ];
+// Sync scope lists tasks across the whole project.
+const access = [...read, denyTaskScoped];
 const manage = [
   ...access,
   requireWorkspacePermission({ workspace: ["manage_settings"] }),
 ];
 // Pegasus fork (PEGA-80): changing rules is integration management; reviewing
-// and resuming a paused card stay card actions.
-const manageRules = [...manage, denyHubGoverned];
+// and resuming a paused card stay card actions. The Hub check runs before
+// `denyTaskScoped` so a governed member without LEAD_READ_INTAKE (PEGA-170)
+// still gets `HUB_GOVERNED`, not the generic scope refusal.
+const manageRules = [
+  ...read,
+  requireWorkspacePermission({ workspace: ["manage_settings"] }),
+  denyHubGoverned,
+  denyTaskScoped,
+];
 const errors = {
   400: errorResponse("Invalid rule or workspace label"),
   403: errorResponse(
