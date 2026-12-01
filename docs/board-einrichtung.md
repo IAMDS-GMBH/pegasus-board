@@ -148,6 +148,16 @@ Phase, Sperre und Einschränkung sind Eigenschaften der Spalte. Sie lassen sich 
 - **Was alle anderen nicht können:** eine Karte in eine eingeschränkte Spalte legen, weder beim Anlegen, Importieren, Statuswechsel, Umsortieren, Sammeländern noch beim Verschieben in ein anderes Projekt. Die API antwortet wie bei einem unbekannten Status mit 400 `Invalid status`, damit die Spalte unsichtbar bleibt.
 - **Kalender-Feed und Integrations-Sync** stehen Mitgliedern mit eingeschränkter Sicht nicht zur Verfügung (403), also auch Führungskräften ohne `LEAD_READ_INTAKE`, die alle Einheiten sehen. Beide lassen sich nicht auf den Sichtbereich zuschneiden.
 
+### Board-Einstieg je Mitglied (PEGA-172)
+
+Ab welcher Spalte ein Mitglied das Board sieht, legt der Hub je Nutzer fest („Board-Einstieg“, zum Beispiel ab „Qualifizierung“). Er schickt den Slug dieser Spalte im Sichtbereich-Snapshot (`PUT /pegasus-visibility/workspace/{workspaceId}/users`, Feld `entryColumn`; `null` oder fehlend heißt keine Grenze). Im Board gibt es dafür keine Einstellung.
+
+- **Was verborgen ist:** jede Spalte, die im selben Projekt vor der Einstiegsspalte steht (kleinere Position), und jede Karte darin, und zwar überall dort, wo auch eingeschränkte Spalten verborgen sind (siehe oben): Board, Liste, Spaltenliste, Suche, Zähler, „Meine Aufgaben“, Verlauf, Benachrichtigungen, Export, Anhänge, Workflow-Regeln. Eine Karte dorthin legen lehnt die API mit 400 `Invalid status` ab. Eingeschränkte Spalten bleiben für Mitglieder ohne `LEAD_READ_INTAKE` zusätzlich verborgen, auch hinter der Einstiegsspalte.
+- **Slug, nicht Name:** Maßgeblich ist der Slug. Eine umbenannte Spalte behält ihren Slug; „Qualifizierung“ heißt im Board-Skript weiter `unbearbeitet`. Umsortieren der Spalten verschiebt die Grenze mit.
+- **Je Projekt:** Der Slug gilt in jedem Projekt des Workspace für sich. Ein Projekt ohne Spalte mit diesem Slug zeigt dem Mitglied alle Spalten; das Board schreibt dann beim Push eine Warnung ins Log („Pegasus entry column … not found in project …“). Die Warnung ist der Hinweis, die Vorgabe im Hub oder die Spalten des Projekts zu prüfen.
+- **Wer alles sieht:** Workspace-Owner, Instanz-Admins und das Systemkonto aus `PEGASUS_HUB_USER_ID`, auch wenn der Snapshot für sie einen Einstieg nennt. In einem Workspace, den der Hub nicht verwaltet, gilt kein Einstieg.
+- **Live:** Ändert ein Snapshot Einstieg, Einheiten, Modus oder Rechte eines Mitglieds, laden seine offenen Boards und Listen ohne Reload und ohne neue Anmeldung neu. Offene Boards anderer Mitglieder im Workspace laden einmal mit, sehen aber nichts Neues.
+
 ## 5. Nicht Teil des Skripts
 
 - **Rollen (PEGA-142):** Was ein Mitglied bei Leads sieht und tun darf, kommt aus dem Pegasus-Hub, nicht aus der Kaneo-Rolle. Im Board gibt es deshalb nur zwei Rollen:
