@@ -29,6 +29,8 @@ Pfadangaben beziehen sich auf die Repo-Wurzel. Fork-Stellen im Code sind mit „
 | PEGA-142 | Rechte je Nutzer aus dem Hub (`pegasus_user_scope.permissions`, `pegasus_workspace`): ab dem ersten Push gelten Sicht und Lead-Rechte des Hubs für jedes Mitglied; ersetzen auf Karten-Routen die Kaneo-Rolle; Capabilities fürs Web | Datenmodell, API, Web, i18n, Doku | `tests/api-integration/hub-permissions.test.ts`, `pegasus-visibility-api.test.ts`, `task-view-hub-scope.test.ts`, `tests/api/task-scope/compose-task-scope.test.ts`, `packages/permissions/src/hub-permissions.test.ts`; Web `bulk-bar`, `filtered-drag`, `list-view`, `column-header`, `task-card-context-menu-content`, `task-status-popover`, `task-move-popover`, `task-labels-popover`, `task-activity`, `comment-card`, `export-tasks-row`, `project-progress`, `task-shortcuts`, `use-task-action-shortcuts`, `use-workspace-permission`, `roles` |
 | PEGA-143 | Bearbeiter: Karte „An Einheit zurückgeben“ (`PUT /task/return/{id}`, Recht `LEAD_RETURN_OR_REPORT`, Capability `returnTasks`); Mitgliedschaft aus dem Hub-Stand ohne Einladung | API, Auth-Hooks, Web, i18n, Doku | `tests/api-integration/{hub-return-task,hub-membership}.test.ts`, `hub-permissions.test.ts` (Capabilities), `packages/permissions/src/hub-permissions.test.ts`; Web `task-return-button.test.tsx` |
 | PEGA-170 | Spalten nach Fachkonzept (14 Stufen in 4 Phasen); Spalte mit Phase und Sperre (`column.phase`, `column.is_locked`); Phasenüberschriften im Board; gesperrte Spalten (403 `COLUMN_LOCKED`) außer für Owner, Instanz-Admins und Systemkonto | Datenmodell, API, Web, i18n, Board-Skript, Doku | `tests/api-integration/{column-lock,column-phase-lock}.test.ts`, `scripts/board-setup/plan-columns.test.mjs`; Web `group-columns-by-phase`, `is-locked-move`, `filtered-drag`, `list-view`, `column-header`, `column-list`, `option-menu`, `status-menu-options`, `task-card-context-menu-content` |
+| PEGA-80 | Benachrichtigungseinstellungen im Hub (`PEGASUS_NOTIFICATION_SETTINGS_URL`, `notificationSettingsUrl` in `GET /config`, eigene Seite leitet weiter); Integrationen in Hub-Workspaces nur für Owner, Instanz-Admins und das Systemkonto (403 `HUB_GOVERNED`, Capability `manageIntegrations`) | API, Web, i18n, Doku | `tests/api-integration/{hub-integration-guard,config,notification-delivery-events}.test.ts`, `hub-permissions.test.ts` (Capabilities), `tests/api/utils/notification-settings-url.test.ts`, `packages/permissions/src/hub-permissions.test.ts`; Web `build-settings-nav`, `settings-nav-group`, `account/notifications`, `projects/$projectId/integrations`, `use-workspace-permission` |
+| PEGA-66 | Frist je Lead sichtbar (Board-Teil): überfällige Karte und Zeile rot (Fälligkeit `< jetzt`, Spalte nicht final, nicht archiviert; minutengenau statt Kalendertag), Filter „Überfällig“ mit Einstieg `?filter=overdue`, Startseiten-Block „Überfällig (n)“ über `GET /task/overdue` (`listOverdueTasks`, Sichtbereich wie Liste und Suche); Hub-Vertrag `updateTaskDueDate` und Posteingang je Art per Test belegt | API, Web, i18n, Doku | `tests/api-integration/{overdue-tasks,hub-due-date,notification-inbox-types}.test.ts`; Web `is-task-overdue`, `use-is-task-overdue`, `due-date-chip`, `kanban-board/task-card`, `list-view/task-row`, `task-matches-filters`, `use-task-filters-with-labels-support`, `use-overdue-filter-from-search`, `home/overdue-block`, `home/overdue-since` |
 
 ---
 
@@ -209,7 +211,7 @@ Fehler der Feldverwaltung tragen stabile Codes (`ApiError`, englische `message` 
   - `packages/permissions/src/hub-permissions.ts` (`HUB_PERMISSIONS`, `capabilityHubPermission`), neue Capabilities `moveTasks`, `labelTasks`, `exportTasks`, `viewReports` in `capabilities.ts`
   - `apps/api/src/utils/require-hub-permission.ts` (`requireLeadPermission`, `requireHubPermission`, `requireHubPermissionWhen`, `hubAllows`, `hasLeadPermission`), `apps/api/src/utils/read-json-body.ts`
   - `apps/api/src/task-scope/is-hub-system-account.ts`
-  - `apps/api/src/pegasus-visibility/deny-hub-governed.ts`
+  - `apps/api/src/utils/deny-hub-governed.ts` (bis PEGA-80 unter `pegasus-visibility/`)
 - `task-scope/`:
   - `loadMemberAccess` (Sicht und Rechte), `resolveMemberAccess`
   - `TaskScope` mit UND-Semantik (`assignedOnly`, `unitIds | null`), `composeTaskScope` mit `managed`
@@ -292,6 +294,63 @@ Fehler der Feldverwaltung tragen stabile Codes (`ApiError`, englische `message` 
 - Mobile-App: kennt Phase und Sperre nicht; Verschieben aus gesperrten Spalten scheitert mit der Meldung der API.
 - Listenansicht: Zeilen in gesperrten Spalten bleiben greifbar, der Ablageversuch wird verworfen.
 
+### PEGA-66 — Frist je Lead sichtbar (Board-Teil)
+
+**Zweck:** Der Hub führt die 48-Stunden-Frist eines Leads in „Unbearbeitet“. Er setzt beim Eintritt die Fälligkeit der Karte (`task.dueDate` = Eintritt + 48 h), mailt Beginn, Erinnerung und Fristende und entfernt die Fälligkeit, wenn die Karte die Spalte verlässt. Das Board zeigt die Frist nur an; eine eigene Fristlogik hat es nicht ([Review](review/2026-11-fristen.md)).
+
+**Regel:**
+- Überfällig heißt: `dueDate` liegt vor jetzt, die Spalte ist nicht `isFinal`, die Karte ist nicht archiviert. Maßgeblich ist der Zeitpunkt, nicht der Kalendertag wie bei Upstream (`getRelativeDueDate`, „Meine Aufgaben“, Mobile). Eine von Hand auf „heute“ (lokal 00:00) datierte Karte ist deshalb den ganzen Tag rot, der Chip-Text bleibt „Heute“. Eine Regel für Karte, Liste, Chip und Filter: `apps/web/src/lib/is-task-overdue.ts`; in der API dieselben Bedingungen in SQL.
+- Kanban-Karte und Listen-/Backlog-Zeile sind als Ganzes markiert (linker roter Rand, Tönung, für Screenreader „Überfällig“). Eine gemeinsame Minutenuhr (`lib/minute-clock.ts`, läuft nur, solange eine Karte mit laufender Fälligkeit sichtbar ist) färbt eine offene Karte rot, sobald die Frist abläuft; über `useSyncExternalStore` rendert nur die Karte neu, deren Zustand kippt.
+- Filter „Überfällig“ (`overdue`) unter „Fälligkeit“, mit Negation, im Board und in der Liste; bleibt wie alle Board-Filter je Projekt im `localStorage` (nicht in der URL). `?filter=overdue` auf der Board-Route setzt ihn einmalig und verschwindet aus der Adresse. Er läuft im Client, die API ist unverändert (wie die übrigen Fälligkeitsfilter seit PEGA-89).
+- `GET /task/overdue?workspaceId=…&countOnly=…` (`listOverdueTasks`): überfällige Karten aller aktiven Projekte des Workspace, über `projectAccessCondition` und `taskVisibleCondition(resolveTaskScope)` wie Liste und Suche; ungesteuerte Mitglieder sehen alle. Älteste zuerst, höchstens 100 plus `total`. Rechte wie `/task/assigned` (`project:read`, `task:read`).
+- Startseite: Block „Überfällig (n)“ über „Diese Woche“, nur bei `total > 0`, die zehn ältesten Karten (Titel, Spalte, Assignee, „seit … überfällig“), Klick öffnet die Karte; „Alle anzeigen“ je Projekt mit überfälligen Karten führt aufs Board mit `?filter=overdue`. Sichtbar für jedes Mitglied mit überfälligen Karten in seinem Sichtbereich, ein Bearbeiter (`assigned`) sieht also nur seine eigenen.
+- Vertrag mit dem Hub (unverändert, per Test belegt): `PUT /task/due-date/{id}` (`updateTaskDueDate`) setzt mit `{ "dueDate": "<ISO>" }` und entfernt mit `{}`; die Route hat keine Spaltensperre, und das Systemkonto ist über `isHubSystemAccount` ungesteuert, braucht also nur `task:update` seiner Kaneo-Rolle und den Scope seines API-Schlüssels. `GET /task/{id}` liefert `dueDate`.
+- Posteingang: keine Änderung. Zuweisung, neue Karte mit Assignee, Kommentar, Erwähnung und Statuswechsel erreichen den Posteingang des Assignees (Test). Alte Abwahlen in `user_notification_preference` (`taskAssignmentEnabled`, `taskCommentEnabled`, `taskStatusChangeEnabled`, `dueDateReminderEnabled`) würden den Posteingang weiter leeren, seit PEGA-80 kann sie aber niemand mehr ändern. **Entscheidung:** bewusst nicht behandelt, weil es noch keine Produktivnutzer gibt und nur Testnutzer Abwahlen gespeichert haben können. Kommen vor dem Livegang echte Abwahlen hinzu, die vier Spalten per Fork-Migration auf `true` setzen.
+
+**Dateien:**
+- API: `task/controllers/get-overdue-tasks.ts`, `task/overdue-tasks-schema.ts` (neu), Route in `task/index.ts`; `apps/docs/openapi.json`
+- Web: `lib/is-task-overdue.ts`, `lib/minute-clock.ts`, `hooks/use-is-task-overdue.ts`, `hooks/use-overdue-filter-from-search.ts`, `fetchers/task/get-overdue-tasks.ts`, `hooks/queries/task/use-get-overdue-tasks.ts`, `components/home/{overdue-block,overdue-task-row,overdue-since}.ts(x)` (neu); geändert `components/task-chips/due-date-chip.tsx`, `components/kanban-board/task-card/task-card-content.tsx`, `components/list-view/task-row-body.tsx`, `lib/task-filters/{task-matches-filters,due-date-options}.ts`, `hooks/use-task-filters.ts` (`DUE_DATE_FILTER_VALUES.overdue`), `hooks/use-task-filters-with-labels-support.ts` (`isFinalStatus`), `lib/invalidate-my-work.ts`, `hooks/use-user-websocket.ts`, Routen `workspace/$workspaceId/index.tsx` und `project/$projectId/board.tsx`, `index.css` (Tokens `--due-overdue-bg`, `--due-overdue-card`)
+- i18n `tasks.due.overdue`, `tasks.backlog.filters.overdue`, `workspace.home.overdue.*` (en-US, de-DE; übrige Locales englisch), `i18n/schema.json` von Hand (`tasks.due` fehlt dort schon bei Upstream)
+
+**Beim Sync beachten:**
+- `DueDateChip` muss `useIsTaskOverdue` behalten; baut Upstream den Chip um, die Minutenregel übernehmen (`due-date-chip.test.tsx`).
+- `task-card-content.tsx`: `data-overdue`, Klassen und `isCompleted` am Chip (`task-card.test.tsx`, „marks an overdue card…“). `task-row-body.tsx`: Overlay, setzt einen `relative`-Elternknoten voraus (`task-row.test.tsx`, „overdue rows“).
+- Neue Upstream-Lesepfade über Karten mehrerer Projekte (wie `/task/assigned`) brauchen `taskVisibleCondition`; `/task/overdue` hat es (`overdue-tasks.test.ts`).
+- Ändert Upstream den Fälligkeitsfilter oder `TaskFilterContext`, den Zweig `overdue` und `isFinalStatus` erhalten.
+- Wird `updateTaskDueDate` um eine Spaltensperre oder ein weiteres Recht erweitert, muss das Systemkonto ausgenommen bleiben (`hub-due-date.test.ts`).
+
+**Folgearbeit:**
+- Mobile-App: Filter „Nur überfällig“ zählt weiter nach Kalendertag; Karten sind dort nicht rot markiert.
+- Der native Eintrag `task_overdue` kommt bei einer Hub-Frist erst 24 Stunden nach Fristende, weil der Scheduler Fälligkeiten als ganzen Tag liest; `due_date_reminder` (Vorlauf 1.440 Minuten) kommt genau zum Fristende.
+
+### PEGA-80 — Benachrichtigungseinstellungen im Hub, Integrationen nur ohne Hub-Steuerung
+
+**Zweck:** Der Pegasus Hub verschickt die Karten-Benachrichtigungen (zugewiesen, erwähnt, fällig) per Mail und verwaltet die Einstellungen jedes Nutzers in seiner Admin-App (`<ADMIN_URL>/notifications`, Keycloak-SSO). Das Board hat kein SMTP; seine eigene Seite „Benachrichtigungen“ ist überflüssig. Außerdem trägt der Hub in jedes Projekt eines von ihm verwalteten Workspaces einen Generic Webhook ein, den kein gewöhnliches Mitglied ändern oder löschen darf.
+
+**Regel:**
+- `PEGASUS_NOTIFICATION_SETTINGS_URL` (optional, absolute http(s)-URL, sonst ignoriert) erscheint als `notificationSettingsUrl` in `GET /config` (öffentlich, `null` ohne Variable). Mit URL zeigt das Kontomenü „Benachrichtigungen“ als externen Link (neuer Tab, Glocke, Hinweis „wird in einem neuen Tab geöffnet“ für Screenreader); ohne URL fehlt der Eintrag. Die Route `/dashboard/settings/account/notifications` rendert nichts mehr: mit URL `window.location.replace(url)`, sonst Weiterleitung auf `/dashboard/settings/account/information`. Mails aus `notification-preferences/delivery.ts` verlinken die Hub-URL als `settingsUrl`, wenn sie gesetzt ist. Der Posteingang (Glocke, Inbox) bleibt unverändert.
+- In einem Workspace, den der Hub verwaltet (Zeile in `pegasus_workspace`), verlangen alle Verwaltungsrouten der Integrationen zusätzlich zu `workspace:manage_settings` ein Mitglied, das der Hub nicht steuert: Owner, Instanz-Admin oder `PEGASUS_HUB_USER_ID` (`resolveMemberAccess(c).permissions === null`). Sonst 403 `HUB_GOVERNED` (`utils/deny-hub-governed.ts`, gemeinsam mit der Push-API aus PEGA-142, Meldung jetzt allgemein).
+  - Betroffen: Anlegen, Ändern, Löschen, Repository-Listen und Prüfen aller acht Integrationen (Generic Webhook, Slack, Discord, Mattermost, Telegram, GitHub, Gitea, GitLab) sowie Vorschau und Speichern der Sync-Regeln (`integration-sync`).
+  - Lesen: `GET` des Generic Webhooks und der vier Chat-Integrationen ebenfalls gesperrt, denn nur die Integrationsseite liest sie. `GET` von GitHub/Gitea/GitLab bleibt offen, weil Kartenkopf (Kopieraktionen) und Automationen sie für alle Mitglieder brauchen; Webhook-Secret und Token liefern Gitea und GitLab aber nur noch an nicht gesteuerte Mitglieder mit `manage_settings`.
+  - Unverändert: Issue-Import, Prüfung und Fortsetzen pausierter Sync-Links (Karten-Aktionen, `requireLeadPermission`), `getGitHubAppInfo`.
+  - Workspaces ohne Hub-Push verhalten sich wie Kaneo.
+- Capability `manageIntegrations` (`workspace:manage_settings`), in `hubUngovernedCapabilities`: `GET /workspace/{id}/capabilities` liefert sie für jedes Hub-gesteuerte Mitglied als `false`. Das Web zeigt den Projektbereich „Integrationen“ nur mit `canManageIntegrations`; die Route leitet ohne sie auf „Allgemein“ des Projekts um und rendert nichts, solange Workspace, Mitglied oder Capabilities laden.
+- Vertrag mit dem Hub: Das Systemkonto legt den Webhook per `POST /generic-webhook-integration/project/{projectId}` an und ersetzt ihn mit demselben Aufruf (Upsert), liest ihn per `GET` und ändert ihn per `PATCH`. Pfade und Operation-IDs unverändert.
+
+**Dateien:**
+- API: `utils/deny-hub-governed.ts` (verschoben aus `pegasus-visibility/`, plus `isHubGoverned`), `utils/notification-settings-url.ts` (neu), `utils/get-settings.ts`, `config/response.ts`, `notification-preferences/delivery.ts` (eine Zeile), `{generic-webhook,slack,discord,mattermost,telegram,github,gitea,gitlab}-integration/index.ts` (`manageAccess`, Chat-/Webhook-`GET`, GitHub-`verifyRoute`, Gitea/GitLab-Secrets), `integration-sync/index.ts` (`manageRules`), `workspace/controllers/get-my-capabilities.ts`, `pegasus-visibility/index.ts` (Import); `apps/docs/openapi.json`; `.env.sample`
+- Paket: `packages/permissions/src/{capabilities,hub-permissions,index}.ts`
+- Web: `components/settings/nav/{types,build-settings-nav,use-settings-nav,settings-nav-group}.ts(x)`, `hooks/use-workspace-permission.ts` (`canManageIntegrations`), `routes/.../settings/account/notifications.tsx`, `routes/.../settings/projects/$projectId/integrations.tsx`, `components/project/integrations/project-integrations-page.tsx` (neu, bisheriger Seiteninhalt)
+- i18n `settings.opensInNewTab` (en-US, de-DE; übrige Locales englisch), `i18n/schema.json` von Hand
+- `components/settings/notifications/**` und die API `notification-preferences` bleiben unverändert, nur erreicht sie niemand mehr.
+
+**Beim Sync beachten:**
+- Neue Upstream-Routen, die Integrationen anlegen, ändern oder löschen, brauchen `denyHubGoverned` hinter `requireWorkspacePermission({ workspace: ["manage_settings"] })`; neue lesende Integrationsrouten brauchen eine Entscheidung (nur Integrationsseite → sperren; von Board-Funktionen genutzt → offen, ohne Secrets). `hub-integration-guard.test.ts` deckt Webhook, Slack, Gitea und Sync-Regeln ab.
+- `routes/.../settings/account/notifications.tsx` muss weiterleiten. Baut Upstream die Seite um, den Fork-Stand übernehmen; `notifications.test.tsx` schlägt sonst fehl.
+- `delivery.ts` behält den Vorrang von `getNotificationSettingsUrl()` für `settingsUrl` (`notification-delivery-events.test.ts`).
+- Neue Upstream-Abschnitte in `PROJECT_SECTIONS` oder Konto-Links prüfen; `build-settings-nav` nimmt `notificationSettingsUrl` und `canManageIntegrations` als Pflichtfelder.
+- Neue Upstream-Felder in `GET /config` brauchen das Fork-Feld weiter in `configSchema` und `get-settings.ts`.
+
 ---
 
 ## 3. Ablauf eines Upstream-Syncs
@@ -302,6 +361,7 @@ Fehler der Feldverwaltung tragen stabile Codes (`ApiError`, englische `message` 
 4. `pnpm i18n:check` (Fork-Schlüssel in allen Locales), `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:integration`. Bleibt die lokale Testdatenbank auf einem alten Migrationsstand hängen (Fehler „relation … does not exist“), `kaneo_test` verwerfen; die Tests legen sie neu an.
 5. Neue Upstream-Lesepfade gegen `taskVisibleCondition` prüfen und Lücken in `task-view-hub-scope.test.ts` bzw. `task-view-assigned-only.test.ts` absichern.
 6. Neue Upstream-Schreibpfade auf Karten gegen `requireLeadPermission` prüfen und in `hub-permissions.test.ts` absichern (PEGA-142); setzen sie den Status, auch gegen die Spaltensperre (`require-column-unlocked.ts`, `column-lock.test.ts`, PEGA-170).
+   Neue Integrationsrouten gegen `denyHubGoverned` prüfen und in `hub-integration-guard.test.ts` absichern (PEGA-80).
 7. Merge-Commit „Merge upstream usekaneo/kaneo main (vX.Y.Z+N) into pegasus-board“ mit Konfliktbericht, Nacharbeit als eigener Commit; dieses Register aktualisieren.
 
 ---
