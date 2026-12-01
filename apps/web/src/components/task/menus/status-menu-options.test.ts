@@ -13,7 +13,7 @@ const columns = [
     isFinal: false,
     isLocked: true,
   },
-  { slug: "unbearbeitet", name: "Unbearbeitet", isFinal: false },
+  { slug: "unbearbeitet", name: "Qualifizierung", isFinal: false },
   { slug: "in-kontakt", name: "In Kontakt", isFinal: false, isLocked: false },
 ];
 

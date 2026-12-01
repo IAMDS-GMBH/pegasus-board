@@ -54,7 +54,7 @@ const card = (id: string, projectId: string, projectName: string) => ({
   number: 1,
   title: `Lead ${id}`,
   status: "unbearbeitet",
-  statusName: "Unbearbeitet",
+  statusName: "Qualifizierung",
   dueDate: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
   assigneeId: id === "a" ? "user-1" : null,
   assigneeName: id === "a" ? "Bea Bearbeiter" : null,
@@ -93,7 +93,7 @@ describe("OverdueBlock", () => {
       "href",
       "/ws/p1/a",
     );
-    expect(screen.getAllByText("Unbearbeitet")).toHaveLength(2);
+    expect(screen.getAllByText("Qualifizierung")).toHaveLength(2);
     expect(screen.getByText("Bea Bearbeiter")).toBeInTheDocument();
     expect(
       screen.getByText("workspace:home.overdue.unassigned"),

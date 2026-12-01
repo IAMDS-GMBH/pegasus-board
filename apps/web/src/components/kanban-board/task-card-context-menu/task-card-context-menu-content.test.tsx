@@ -237,7 +237,7 @@ describe("locked columns", () => {
     },
     {
       slug: "to-do",
-      name: "Unbearbeitet",
+      name: "Qualifizierung",
       icon: null,
       isFinal: false,
       isLocked: false,
@@ -257,7 +257,7 @@ describe("locked columns", () => {
     );
 
     expect(statusItem("Eingang")).toHaveAttribute("data-disabled", "true");
-    expect(statusItem("Unbearbeitet")).not.toHaveAttribute("data-disabled");
+    expect(statusItem("Qualifizierung")).not.toHaveAttribute("data-disabled");
   });
 
   it("offers no other status and no copy for a card in a locked column", () => {
@@ -270,7 +270,10 @@ describe("locked columns", () => {
       />,
     );
 
-    expect(statusItem("Unbearbeitet")).toHaveAttribute("data-disabled", "true");
+    expect(statusItem("Qualifizierung")).toHaveAttribute(
+      "data-disabled",
+      "true",
+    );
     expect(screen.queryByText("tasks:actions.duplicate")).toBeNull();
   });
 });

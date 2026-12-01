@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Story** | PEGA-66: Ein freigegebener Lead kommt in „Unbearbeitet“. Die zuständige Führungskraft hat dann 24 Stunden bis zur Erinnerung und 48 Stunden bis zum Fristende. Der Hub führt die Frist und setzt sie als Fälligkeit der Karte. Hier: der **Board-Teil**, also die Anzeige: überfällige Karten rot, Filter „Überfällig“, Block „Überfällig (n)“ auf der Startseite. |
+| **Story** | PEGA-66: Ein freigegebener Lead kommt in „Qualifizierung“ (bis PEGA-170 „Unbearbeitet“). Die zuständige Führungskraft hat dann 24 Stunden bis zur Erinnerung und 48 Stunden bis zum Fristende. Der Hub führt die Frist und setzt sie als Fälligkeit der Karte. Hier: der **Board-Teil**, also die Anzeige: überfällige Karten rot, Filter „Überfällig“, Block „Überfällig (n)“ auf der Startseite. |
 | **Bezug** | Hub-Teil: `pegasus-hub` Branch `th_PEGA-66`, `docs/BENACHRICHTIGUNGEN.md` „Fristen“, `docs/BOARD.md`; Vorgänger [Benachrichtigungen im Hub (PEGA-80)](2026-11-benachrichtigungen-integrationen.md), [Sichtbereich nach Einheiten (PEGA-141)](2026-11-sichtbereich-einheiten.md); [Register der Fork-Eingriffe](../fork-eingriffe.md#pega-66--frist-je-lead-sichtbar-board-teil) |
 | **Stand** | 2026-11-25, Fork `IAMDS-GMBH/pegasus-board`, Branch `th_PEGA-66` auf Basis `th_PEGA-80` @ `c2110381` |
 | **Autor** | IAMDS |
