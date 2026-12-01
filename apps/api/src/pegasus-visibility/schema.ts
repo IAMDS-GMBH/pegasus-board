@@ -25,6 +25,18 @@ const userScope = z
       description:
         "The user's effective rights in this workspace, as computed by the Hub (`LEAD_READ`, `LEAD_EDIT`, `LEAD_MOVE_STAGE`, `LEAD_CREATE`, `LEAD_ASSIGN_PROCESSOR`, `LEAD_DELETE`, `LEAD_EXPORT`, `REPORTING_VIEW`, ...). A right that is missing is denied. Unknown keys are stored, not rejected. Required: a snapshot without it is refused so an older Hub cannot switch a workspace to Hub rights.",
     }),
+    // PEGA-172: optional, so older Hubs keep working (missing = null).
+    entryColumn: z
+      .string()
+      .trim()
+      .min(1)
+      .max(200)
+      .nullable()
+      .optional()
+      .openapi({
+        description:
+          "Slug of the first column the user sees in each project of the workspace: columns before it and their tasks are hidden. Null or missing: no limit beyond the rights.",
+      }),
   })
   .refine((user) => user.mode === "units" || user.unitIds.length === 0, {
     message: "unitIds must be empty unless mode is units",
@@ -73,6 +85,7 @@ export const userScopesResponse = z.object({
       mode: z.enum(VISIBILITY_MODES),
       unitIds: z.array(z.string()),
       permissions: z.array(z.string()),
+      entryColumn: z.string().nullable(),
       updatedAt: responseTimestamp,
     }),
   ),

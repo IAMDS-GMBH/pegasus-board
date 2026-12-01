@@ -130,6 +130,7 @@ async function loadHubRows(email: string, workspaceIds: string[]) {
       workspaceId: schema.pegasusUserScopeTable.workspaceId,
       mode: schema.pegasusUserScopeTable.mode,
       permissions: schema.pegasusUserScopeTable.permissions,
+      entryColumn: schema.pegasusUserScopeTable.entryColumn,
     })
     .from(schema.pegasusUserScopeTable)
     .where(
@@ -155,6 +156,7 @@ async function loadHubRows(email: string, workspaceIds: string[]) {
     rows.set(row.workspaceId, {
       mode: row.mode as HubMode,
       permissions: row.permissions,
+      entryColumn: row.entryColumn,
       unitIds: units
         .filter((unit) => unit.workspaceId === row.workspaceId)
         .map((unit) => unit.unitId),

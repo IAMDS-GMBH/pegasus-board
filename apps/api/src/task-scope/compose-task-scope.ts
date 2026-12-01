@@ -3,7 +3,8 @@ import type { HubScope, TaskScope } from "./task-scope";
 // In a workspace the Hub manages, its scope applies to every governed member
 // and the board's "assigned only" narrows it further; a member the Hub did
 // not send (`hub: null`) sees nothing. Restricted columns (PEGA-170) stay
-// hidden there unless the Hub granted LEAD_READ_INTAKE (`readsIntake`).
+// hidden there unless the Hub granted LEAD_READ_INTAKE (`readsIntake`), and
+// so are the columns before the member's entry column (PEGA-172).
 // Elsewhere only "assigned only" applies.
 export function composeTaskScope(input: {
   userId: string;
@@ -14,6 +15,7 @@ export function composeTaskScope(input: {
 }): TaskScope | null {
   const { userId, managed, hub } = input;
   const hidesRestrictedColumns = managed && !input.readsIntake;
+  const entryColumnSlug = managed ? (hub?.entryColumn ?? null) : null;
   const assignedOnly =
     input.assignedOnly || (managed && hub?.mode === "assigned");
   const unitIds = !managed
@@ -24,8 +26,19 @@ export function composeTaskScope(input: {
         ? hub.unitIds
         : null;
 
-  if (!assignedOnly && unitIds === null && !hidesRestrictedColumns) {
+  if (
+    !assignedOnly &&
+    unitIds === null &&
+    !hidesRestrictedColumns &&
+    entryColumnSlug === null
+  ) {
     return null;
   }
-  return { userId, assignedOnly, unitIds, hidesRestrictedColumns };
+  return {
+    userId,
+    assignedOnly,
+    unitIds,
+    hidesRestrictedColumns,
+    entryColumnSlug,
+  };
 }

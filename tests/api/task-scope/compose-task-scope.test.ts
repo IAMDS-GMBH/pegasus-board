@@ -35,6 +35,7 @@ describe("composeTaskScope", () => {
       assignedOnly: true,
       unitIds: null,
       hidesRestrictedColumns: false,
+      entryColumnSlug: null,
     });
   });
 
@@ -48,6 +49,7 @@ describe("composeTaskScope", () => {
         assignedOnly: false,
         unitIds: ["U3", "U6"],
         hidesRestrictedColumns: false,
+        entryColumnSlug: null,
       },
     ],
     [
@@ -58,6 +60,7 @@ describe("composeTaskScope", () => {
         assignedOnly: true,
         unitIds: null,
         hidesRestrictedColumns: false,
+        entryColumnSlug: null,
       },
     ],
   ] as const)("maps the hub mode %s", (mode, unitIds, expected) => {
@@ -87,6 +90,7 @@ describe("composeTaskScope", () => {
         assignedOnly,
         unitIds: [],
         hidesRestrictedColumns: true,
+        entryColumnSlug: null,
       });
     }
   });
@@ -100,6 +104,7 @@ describe("composeTaskScope", () => {
         assignedOnly: true,
         unitIds: ["U3"],
         hidesRestrictedColumns: false,
+        entryColumnSlug: null,
       },
     ],
     [
@@ -110,6 +115,7 @@ describe("composeTaskScope", () => {
         assignedOnly: true,
         unitIds: null,
         hidesRestrictedColumns: false,
+        entryColumnSlug: null,
       },
     ],
     [
@@ -120,6 +126,7 @@ describe("composeTaskScope", () => {
         assignedOnly: true,
         unitIds: null,
         hidesRestrictedColumns: false,
+        entryColumnSlug: null,
       },
     ],
   ] as const)(
@@ -152,6 +159,7 @@ describe("composeTaskScope", () => {
       assignedOnly: false,
       unitIds: null,
       hidesRestrictedColumns: true,
+      entryColumnSlug: null,
     });
     expect(
       composeTaskScope({
@@ -166,6 +174,7 @@ describe("composeTaskScope", () => {
       assignedOnly: false,
       unitIds: ["U3"],
       hidesRestrictedColumns: true,
+      entryColumnSlug: null,
     });
   });
 
@@ -176,6 +185,70 @@ describe("composeTaskScope", () => {
         assignedOnly: false,
         managed: false,
         hub: null,
+        readsIntake: false,
+      }),
+    ).toBeNull();
+  });
+
+  // Pegasus fork (PEGA-172): the Board-Einstieg the Hub sends per member.
+  it("hides the columns before the entry column even from a member who sees everything else", () => {
+    expect(
+      composeTaskScope({
+        userId,
+        assignedOnly: false,
+        managed: true,
+        hub: { mode: "all", unitIds: [], entryColumn: "beratung" },
+        readsIntake: true,
+      }),
+    ).toEqual({
+      userId,
+      assignedOnly: false,
+      unitIds: null,
+      hidesRestrictedColumns: false,
+      entryColumnSlug: "beratung",
+    });
+  });
+
+  it("combines the entry column with the other restrictions", () => {
+    expect(
+      composeTaskScope({
+        userId,
+        assignedOnly: true,
+        managed: true,
+        hub: { mode: "units", unitIds: ["U3"], entryColumn: "beratung" },
+        readsIntake: false,
+      }),
+    ).toEqual({
+      userId,
+      assignedOnly: true,
+      unitIds: ["U3"],
+      hidesRestrictedColumns: true,
+      entryColumnSlug: "beratung",
+    });
+  });
+
+  it.each([null, undefined])(
+    "imposes no entry column when the Hub sends %s",
+    (entryColumn) => {
+      expect(
+        composeTaskScope({
+          userId,
+          assignedOnly: false,
+          managed: true,
+          hub: { mode: "all", unitIds: [], entryColumn },
+          readsIntake: true,
+        }),
+      ).toBeNull();
+    },
+  );
+
+  it("ignores the entry column in a workspace the Hub does not manage", () => {
+    expect(
+      composeTaskScope({
+        userId,
+        assignedOnly: false,
+        managed: false,
+        hub: { mode: "all", unitIds: [], entryColumn: "beratung" },
         readsIntake: false,
       }),
     ).toBeNull();

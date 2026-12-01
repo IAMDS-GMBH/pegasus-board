@@ -24834,6 +24834,15 @@
                           },
                           "maxItems": 200,
                           "description": "The user's effective rights in this workspace, as computed by the Hub (`LEAD_READ`, `LEAD_EDIT`, `LEAD_MOVE_STAGE`, `LEAD_CREATE`, `LEAD_ASSIGN_PROCESSOR`, `LEAD_DELETE`, `LEAD_EXPORT`, `REPORTING_VIEW`, ...). A right that is missing is denied. Unknown keys are stored, not rejected. Required: a snapshot without it is refused so an older Hub cannot switch a workspace to Hub rights."
+                        },
+                        "entryColumn": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "description": "Slug of the first column the user sees in each project of the workspace: columns before it and their tasks are hidden. Null or missing: no limit beyond the rights."
                         }
                       },
                       "required": [
@@ -24972,6 +24981,12 @@
                               "type": "string"
                             }
                           },
+                          "entryColumn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "updatedAt": {
                             "type": "string",
                             "format": "date-time"
@@ -24982,6 +24997,7 @@
                           "mode",
                           "unitIds",
                           "permissions",
+                          "entryColumn",
                           "updatedAt"
                         ]
                       }

@@ -35,6 +35,7 @@ import {
 } from "../description-pages";
 import { taskIsCompleted } from "../task-is-completed";
 import { getSubtaskCounts } from "../get-subtask-counts";
+import { columnVisibleCondition } from "../../task-scope/column-visible-condition";
 import type { TaskScope } from "../../task-scope/task-scope";
 import {
   outsideRestrictedColumn,
@@ -206,14 +207,12 @@ async function getTasksPage(
 
   const visible = taskVisibleCondition(options.scope ?? null);
   if (visible) conditions.push(visible);
-  // Pegasus fork (PEGA-170): restricted columns never show on a public board,
-  // and only to members whose scope admits them.
-  const hidesRestricted =
-    options.publicOnly || options.scope?.hidesRestrictedColumns;
+  // Pegasus fork (PEGA-170, PEGA-172): restricted columns never show on a
+  // public board; members see only the columns their scope admits.
   if (options.publicOnly) conditions.push(outsideRestrictedColumn());
-  const visibleColumn = hidesRestricted
+  const visibleColumn = options.publicOnly
     ? eq(columnTable.isRestricted, false)
-    : undefined;
+    : columnVisibleCondition(options.scope ?? null);
 
   if (options.dueBefore) {
     conditions.push(lte(taskTable.dueDate, new Date(options.dueBefore)));

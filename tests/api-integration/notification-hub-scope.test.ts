@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import createComment from "../../apps/api/src/activity/controllers/create-comment";
 import db, { schema } from "../../apps/api/src/database";
@@ -234,6 +235,71 @@ describe("notifications under the hub scope", () => {
       expect(await getNotifications(f.users.fkBD.id)).toHaveLength(1);
 
       await restrictPool(f);
+
+      expect(await getNotifications(f.users.fkBD.id)).toEqual([]);
+      await deliverNotification(notification.id);
+      expect(sendEmail).not.toHaveBeenCalled();
+    });
+  });
+
+  // Pegasus fork (PEGA-172): a status change naming a column before the
+  // recipient's entry column reaches them neither.
+  describe("status changes through columns before the entry column", () => {
+    async function setup() {
+      const f = await createHubScopeFixture();
+      await db.insert(schema.columnTable).values(
+        ["unbearbeitet", "qualifizierung", "beratung"].map((slug, index) => ({
+          projectId: f.project.id,
+          name: slug,
+          slug,
+          position: 10 + index,
+        })),
+      );
+      await db
+        .update(schema.taskTable)
+        .set({ status: "beratung" })
+        .where(eq(schema.taskTable.id, f.tasks.L1.id));
+      return f;
+    }
+    const enter = (f: HubScopeFixture, entryColumn: string) =>
+      f.pushScopes(
+        f.defaultScopes.map((s) =>
+          s.email === "fk-bd@wwk.test" ? { ...s, entryColumn } : s,
+        ),
+      );
+    const statusChange = (f: HubScopeFixture, user: User, oldStatus: string) =>
+      createNotification({
+        userId: user.id,
+        resourceType: "task",
+        resourceId: f.tasks.L1.id,
+        type: "task_status_changed",
+        eventData: {
+          taskTitle: f.tasks.L1.title,
+          oldStatus,
+          newStatus: "beratung",
+          projectId: f.project.id,
+        },
+      });
+
+    it("creates none for a member whose entry column comes later, but one for the owner", async () => {
+      const f = await setup();
+      await enter(f, "qualifizierung");
+
+      expect(await statusChange(f, f.users.fkBD, "unbearbeitet")).toBeNull();
+      expect(
+        await statusChange(f, f.users.fkBD, "qualifizierung"),
+      ).not.toBeNull();
+      expect(await statusChange(f, f.owner, "unbearbeitet")).not.toBeNull();
+    });
+
+    it("hides older ones from the list and stops delivering them", async () => {
+      const f = await setup();
+      await enableEmail(f, f.users.fkBD);
+      const notification = await statusChange(f, f.users.fkBD, "unbearbeitet");
+      if (!notification) throw new Error("Expected a notification for fkBD");
+      expect(await getNotifications(f.users.fkBD.id)).toHaveLength(1);
+
+      await enter(f, "qualifizierung");
 
       expect(await getNotifications(f.users.fkBD.id)).toEqual([]);
       await deliverNotification(notification.id);

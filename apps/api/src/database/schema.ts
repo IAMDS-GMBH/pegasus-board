@@ -1531,6 +1531,9 @@ export const pegasusUserScopeTable = pgTable(
       .array()
       .default(sql`'{}'::text[]`)
       .notNull(),
+    // PEGA-172: slug of the first column the user sees in each project;
+    // columns before it and their cards are hidden. Null: no limit.
+    entryColumn: text("entry_column"),
     updatedAt: timestamp("updated_at", { mode: "date" })
       .default(utcNow)
       .notNull(),
