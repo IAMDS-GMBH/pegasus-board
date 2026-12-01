@@ -258,6 +258,15 @@ describe("user WebSocket lifecycle", () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  // Pegasus fork (PEGA-172): a Hub snapshot may change the member's rights.
+  it("refreshes the workspace capabilities after a project access change", () => {
+    renderHook(useUserWebSocket);
+    act(() => projectAccessChanged(TestSocket.instances[0]));
+    expect(client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["workspace-capabilities", "workspace"],
+    });
+  });
+
   it("evicts cached data for projects that left the refreshed list", async () => {
     cachedProjects.mockReturnValueOnce([{ id: "kept" }, { id: "removed" }]);
     client.fetchQuery.mockResolvedValueOnce([{ id: "kept" }, { id: "added" }]);
