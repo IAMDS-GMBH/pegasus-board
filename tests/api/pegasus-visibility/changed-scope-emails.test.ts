@@ -45,12 +45,23 @@ describe("changedScopeEmails", () => {
     ).toEqual([]);
   });
 
+  // PEGA-61: following the card's entry column changes what the member sees.
+  it("treats a missing entryFromCard like false", () => {
+    expect(
+      changedScopeEmails(
+        [{ ...other, entryFromCard: false }],
+        [{ ...other, entryFromCard: undefined }],
+      ),
+    ).toEqual([]);
+  });
+
   it.each([
     ["mode", { mode: "all" as const, unitIds: [] }],
     ["units", { unitIds: ["U3"] }],
     ["rights", { permissions: ["LEAD_READ"] }],
     ["entry column", { entryColumn: "abschluss" }],
     ["entry column to null", { entryColumn: null }],
+    ["following of the card's entry column", { entryFromCard: true }],
   ])("finds a member whose %s changed", (_name, change) => {
     expect(
       changedScopeEmails([fk, other], [{ ...fk, ...change }, other]),

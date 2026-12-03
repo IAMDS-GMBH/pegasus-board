@@ -43,6 +43,7 @@ async function getNotifications(userId: string, workspaceId?: string) {
         // Pegasus fork (PEGA-170): also rows from before the restriction.
         statusChangesVisibleCondition(taskScopes, {
           eventData: notificationTable.eventData,
+          taskId: taskTable.id,
           projectIds: [taskTable.projectId],
           workspaceId: projectTable.workspaceId,
         }),

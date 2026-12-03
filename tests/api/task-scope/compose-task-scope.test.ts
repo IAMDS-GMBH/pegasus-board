@@ -36,6 +36,7 @@ describe("composeTaskScope", () => {
       unitIds: null,
       hidesRestrictedColumns: false,
       entryColumnSlug: null,
+      entryFromCard: false,
     });
   });
 
@@ -50,6 +51,7 @@ describe("composeTaskScope", () => {
         unitIds: ["U3", "U6"],
         hidesRestrictedColumns: false,
         entryColumnSlug: null,
+        entryFromCard: false,
       },
     ],
     [
@@ -61,6 +63,7 @@ describe("composeTaskScope", () => {
         unitIds: null,
         hidesRestrictedColumns: false,
         entryColumnSlug: null,
+        entryFromCard: false,
       },
     ],
   ] as const)("maps the hub mode %s", (mode, unitIds, expected) => {
@@ -91,6 +94,7 @@ describe("composeTaskScope", () => {
         unitIds: [],
         hidesRestrictedColumns: true,
         entryColumnSlug: null,
+        entryFromCard: false,
       });
     }
   });
@@ -105,6 +109,7 @@ describe("composeTaskScope", () => {
         unitIds: ["U3"],
         hidesRestrictedColumns: false,
         entryColumnSlug: null,
+        entryFromCard: false,
       },
     ],
     [
@@ -116,6 +121,7 @@ describe("composeTaskScope", () => {
         unitIds: null,
         hidesRestrictedColumns: false,
         entryColumnSlug: null,
+        entryFromCard: false,
       },
     ],
     [
@@ -127,6 +133,7 @@ describe("composeTaskScope", () => {
         unitIds: null,
         hidesRestrictedColumns: false,
         entryColumnSlug: null,
+        entryFromCard: false,
       },
     ],
   ] as const)(
@@ -160,6 +167,7 @@ describe("composeTaskScope", () => {
       unitIds: null,
       hidesRestrictedColumns: true,
       entryColumnSlug: null,
+      entryFromCard: false,
     });
     expect(
       composeTaskScope({
@@ -175,6 +183,7 @@ describe("composeTaskScope", () => {
       unitIds: ["U3"],
       hidesRestrictedColumns: true,
       entryColumnSlug: null,
+      entryFromCard: false,
     });
   });
 
@@ -206,6 +215,7 @@ describe("composeTaskScope", () => {
       unitIds: null,
       hidesRestrictedColumns: false,
       entryColumnSlug: "beratung",
+      entryFromCard: false,
     });
   });
 
@@ -224,6 +234,7 @@ describe("composeTaskScope", () => {
       unitIds: ["U3"],
       hidesRestrictedColumns: true,
       entryColumnSlug: "beratung",
+      entryFromCard: false,
     });
   });
 
@@ -249,6 +260,63 @@ describe("composeTaskScope", () => {
         assignedOnly: false,
         managed: false,
         hub: { mode: "all", unitIds: [], entryColumn: "beratung" },
+        readsIntake: false,
+      }),
+    ).toBeNull();
+  });
+
+  // Pegasus fork (PEGA-61): without an own entry column, a member may follow
+  // each card's entry column (its campaign's Paket).
+  it("follows each card's entry column for a member without an own one", () => {
+    expect(
+      composeTaskScope({
+        userId,
+        assignedOnly: false,
+        managed: true,
+        hub: { mode: "all", unitIds: [], entryFromCard: true },
+        readsIntake: true,
+      }),
+    ).toEqual({
+      userId,
+      assignedOnly: false,
+      unitIds: null,
+      hidesRestrictedColumns: false,
+      entryColumnSlug: null,
+      entryFromCard: true,
+    });
+  });
+
+  it("lets the member's own entry column win over the card's", () => {
+    expect(
+      composeTaskScope({
+        userId,
+        assignedOnly: false,
+        managed: true,
+        hub: {
+          mode: "all",
+          unitIds: [],
+          entryColumn: "beratung",
+          entryFromCard: true,
+        },
+        readsIntake: true,
+      }),
+    ).toEqual({
+      userId,
+      assignedOnly: false,
+      unitIds: null,
+      hidesRestrictedColumns: false,
+      entryColumnSlug: "beratung",
+      entryFromCard: false,
+    });
+  });
+
+  it("ignores following the card in a workspace the Hub does not manage", () => {
+    expect(
+      composeTaskScope({
+        userId,
+        assignedOnly: false,
+        managed: false,
+        hub: { mode: "all", unitIds: [], entryFromCard: true },
         readsIntake: false,
       }),
     ).toBeNull();

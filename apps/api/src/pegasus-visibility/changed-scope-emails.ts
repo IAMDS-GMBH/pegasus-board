@@ -1,6 +1,7 @@
-// Pegasus fork (PEGA-172): the emails whose scope a new snapshot changes
-// (added, dropped, or a different mode, unit set, right set or entry
-// column). Order and duplicates do not count; a missing entry column is null.
+// Pegasus fork (PEGA-172, PEGA-61): the emails whose scope a new snapshot
+// changes (added, dropped, or a different mode, unit set, right set, entry
+// column or following of the card's entry column). Order and duplicates do
+// not count; a missing entry column is null, a missing entryFromCard false.
 
 export type StoredScope = {
   email: string;
@@ -8,6 +9,7 @@ export type StoredScope = {
   unitIds: readonly string[];
   permissions: readonly string[];
   entryColumn?: string | null;
+  entryFromCard?: boolean;
 };
 
 function fingerprint(scope: StoredScope): string {
@@ -16,6 +18,7 @@ function fingerprint(scope: StoredScope): string {
     [...new Set(scope.unitIds)].sort(),
     [...new Set(scope.permissions)].sort(),
     scope.entryColumn ?? null,
+    scope.entryFromCard ?? false,
   ]);
 }
 

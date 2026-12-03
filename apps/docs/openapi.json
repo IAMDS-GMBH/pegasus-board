@@ -24843,6 +24843,10 @@
                           "minLength": 1,
                           "maxLength": 200,
                           "description": "Slug of the first column the user sees in each project of the workspace: columns before it and their tasks are hidden. Null or missing: no limit beyond the rights."
+                        },
+                        "entryFromCard": {
+                          "type": "boolean",
+                          "description": "Only without `entryColumn`: hide each task while its column sits before the task's own entry column (`entryColumn` of the task's unit). Columns stay visible. Missing: false."
                         }
                       },
                       "required": [
@@ -24987,6 +24991,9 @@
                               "null"
                             ]
                           },
+                          "entryFromCard": {
+                            "type": "boolean"
+                          },
                           "updatedAt": {
                             "type": "string",
                             "format": "date-time"
@@ -24998,6 +25005,7 @@
                           "unitIds",
                           "permissions",
                           "entryColumn",
+                          "entryFromCard",
                           "updatedAt"
                         ]
                       }
@@ -25053,7 +25061,7 @@
           "Pegasus visibility"
         ],
         "summary": "Set the unit of a task",
-        "description": "Sets the unit of the task's lead, or removes it with null. A task without a unit is visible only to users with mode `all`.",
+        "description": "Sets the unit of the task's lead and the card's entry column, or removes both with a null unit. A task without a unit is visible only to users with mode `all`.",
         "parameters": [
           {
             "schema": {
@@ -25078,7 +25086,16 @@
                     ],
                     "minLength": 1,
                     "maxLength": 200,
-                    "description": "The unit of the task's lead; null removes it."
+                    "description": "The unit of the task's lead; null removes it together with the entry column."
+                  },
+                  "entryColumn": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Slug of the first column in which the card is shown to users who follow the card (`entryFromCard`): while it sits in a column before that one, the card is hidden from them. Null or missing: no limit. A slug the project lacks imposes no limit."
                   }
                 },
                 "required": [
@@ -25104,11 +25121,18 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "entryColumn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
                     "taskId",
-                    "unitId"
+                    "unitId",
+                    "entryColumn"
                   ]
                 }
               }
@@ -25198,6 +25222,15 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 200
+                        },
+                        "entryColumn": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "description": "Slug of the first column in which the card is shown to users who follow the card (`entryFromCard`): while it sits in a column before that one, the card is hidden from them. Null or missing: no limit. A slug the project lacks imposes no limit."
                         }
                       },
                       "required": [
