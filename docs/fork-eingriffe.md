@@ -32,6 +32,7 @@ Pfadangaben beziehen sich auf die Repo-Wurzel. Fork-Stellen im Code sind mit „
 | PEGA-80 | Benachrichtigungseinstellungen im Hub (`PEGASUS_NOTIFICATION_SETTINGS_URL`, `notificationSettingsUrl` in `GET /config`, eigene Seite leitet weiter); Integrationen in Hub-Workspaces nur für Owner, Instanz-Admins und das Systemkonto (403 `HUB_GOVERNED`, Capability `manageIntegrations`) | API, Web, i18n, Doku | `tests/api-integration/{hub-integration-guard,config,notification-delivery-events}.test.ts`, `hub-permissions.test.ts` (Capabilities), `tests/api/utils/notification-settings-url.test.ts`, `packages/permissions/src/hub-permissions.test.ts`; Web `build-settings-nav`, `settings-nav-group`, `account/notifications`, `projects/$projectId/integrations`, `use-workspace-permission` |
 | PEGA-66 | Frist je Lead sichtbar (Board-Teil): überfällige Karte und Zeile rot (Fälligkeit `< jetzt`, Spalte nicht final, nicht archiviert; minutengenau statt Kalendertag), Filter „Überfällig“ mit Einstieg `?filter=overdue`, Startseiten-Block „Überfällig (n)“ über `GET /task/overdue` (`listOverdueTasks`, Sichtbereich wie Liste und Suche); Hub-Vertrag `updateTaskDueDate` und Posteingang je Art per Test belegt | API, Web, i18n, Doku | `tests/api-integration/{overdue-tasks,hub-due-date,notification-inbox-types}.test.ts`; Web `is-task-overdue`, `use-is-task-overdue`, `due-date-chip`, `kanban-board/task-card`, `list-view/task-row`, `task-matches-filters`, `use-task-filters-with-labels-support`, `use-overdue-filter-from-search`, `home/overdue-block`, `home/overdue-since` |
 | PEGA-172 | Board-Einstieg je Mitglied aus dem Hub (`pegasus_user_scope.entry_column`, Feld `entryColumn` im Sichtbereich-Snapshot): Spalten vor der Einstiegsspalte samt Karten verborgen wie eingeschränkte Spalten; Snapshot mit geänderter Sicht oder geänderten Rechten wirkt live | Datenmodell, API, API-Scope, Realtime, Web, Doku | `tests/api-integration/{column-entry,pegasus-visibility-api,notification-hub-scope}.test.ts`, `tests/api/task-scope/compose-task-scope.test.ts`, `tests/api/pegasus-visibility/changed-scope-emails.test.ts`, `tests/api/ws/scope-change.test.ts`; Web `use-user-websocket-lifecycle` |
+| PEGA-61 | Board-Einstieg je Karte (Paketweg): `pegasus_task_unit.entry_column` und `pegasus_user_scope.entry_from_card` (Felder `entryColumn` je Karte, `entryFromCard` je Nutzer); Karten vor ihrer eigenen Einstiegsspalte für Mitglieder ohne eigenen Einstieg verborgen, Spalten bleiben; Verschieben davor 403 | Datenmodell, API, API-Scope, Doku | `tests/api-integration/{card-entry,pegasus-visibility-api,notification-hub-scope}.test.ts`, `tests/api/task-scope/compose-task-scope.test.ts`, `tests/api/pegasus-visibility/changed-scope-emails.test.ts` |
 
 ---
 
@@ -239,7 +240,7 @@ Fehler der Feldverwaltung tragen stabile Codes (`ApiError`, englische `message` 
 - **Felder im Body, die eine zweite Karten-Aktion auslösen** (Bearbeiter beim Anlegen, `taskId` beim Label-Anlegen): `requireHubPermissionWhen(...)` ergänzen und in `hub-permissions-side-routes.test.ts` absichern.
 - Neue In-Handler-Prüfungen `hasWorkspacePermission(c, { task: [...] })` auf `hasLeadPermission` umstellen.
 - Neue Upstream-Capabilities für Karten-Aktionen in `capabilityHubPermission` eintragen.
-- Migration hinter die letzte Upstream-Migration nummerieren (zuletzt 0071, PEGA-172; 0068 und 0070 sind Fork-Migrationen aus PR #20 und PEGA-170). PR #25 (PEGA-123) bringt ebenfalls eine 0071: wer als Zweiter merged, nummeriert um (die SQL ist idempotent).
+- Migration hinter die letzte Upstream-Migration nummerieren (zuletzt 0072, PEGA-61; 0068, 0070 und 0071 sind Fork-Migrationen aus PR #20, PEGA-170 und PEGA-172). PR #25 (PEGA-123) bringt ebenfalls eine 0071: wer als Zweiter merged, nummeriert um (die SQL ist idempotent).
 
 ### PEGA-143 — Bearbeiter: zurückgeben und Mitgliedschaft aus dem Hub
 
@@ -345,6 +346,29 @@ Fehler der Feldverwaltung tragen stabile Codes (`ApiError`, englische `message` 
 **Beim Sync beachten:**
 - Neue Pfade, die Spalten auflisten oder Karten in Spalten setzen: wie beim PEGA-170-Nachtrag, zusätzlich `column-entry.test.ts` um den Pfad ergänzen.
 - Ändert Upstream die Nutzer-Zustellung (`deliverToLocalUserConnections`, `revocationDelivery`) oder `listWorkspaceProjectIds`, den Abonnenten für `pegasus_scope.updated` mitziehen.
+
+### PEGA-61 — Board-Einstieg je Karte (Paketweg)
+
+**Zweck:** Der Hub leitet jeden Lead nach dem Paket seiner Kampagne: bei Paket 1 übernimmt die Führungskraft ab „Qualifizierung“, bei Paket 2 ab „In Kontakt“, bei Paket 3 ab „Terminiert“. Ein eigener Board-Einstieg der Führungskraft (PEGA-172) geht vor. Ohne ihn verbirgt das Board jede Karte nach ihrem eigenen Paket. Die Übergabe (Zuweisen, Abgeben) macht der Hub selbst; hier geht es nur darum, was das Board zeigt. Gegenstück im Hub: Branch `th_PEGA-61` ([Review](review/2026-12-paketweg.md), [Betriebshandbuch](board-einrichtung.md)).
+
+**Regel:**
+- `PUT /pegasus-visibility/task/{taskId}/unit` und `PUT …/workspace/{workspaceId}/tasks` nehmen je Karte `entryColumn` an (optional, `null` erlaubt, 1–200 Zeichen, getrimmt; fehlend = `null`) und speichern es in `pegasus_task_unit.entry_column`. `unitId: null` löscht die Zeile samt Einstieg. Die Antwort `taskUnitResponse` trägt `entryColumn` immer.
+- `PUT …/users` nimmt je Nutzer `entryFromCard` an (optional, Boolean, fehlend = `false`), gespeichert in `pegasus_user_scope.entry_from_card`; `GET …/users` liefert es immer. Es zählt zum Vergleich der Snapshots (`diff-stored-scopes.ts`, `changed-scope-emails.ts`), eine Änderung meldet also `pegasus_scope.updated` wie bei PEGA-172.
+- `composeTaskScope` setzt `TaskScope.entryFromCard` nur in Hub-verwalteten Workspaces und nur ohne eigenen `entryColumnSlug`; allein gesetzt macht es den Scope nicht `null`. Owner, Instanz-Admins und das Systemkonto bleiben ungeregelt (`loadMemberAccess`).
+- Eine Regel: `task-scope/card-entry-hidden-condition.ts` neben `column-hidden-condition.ts`: die Spalte steht vor der Spalte mit dem Einstiegs-Slug der Karte im Projekt der Spalte. Ohne Zeile, ohne Slug oder mit einem Slug, den das Projekt nicht hat, greift sie nicht. `taskVisibleCondition` (über `outsideHiddenColumn`) und damit `tasksVisibleCondition` nutzen sie, also Board, Listen, Suche, Benachrichtigungen, Anhänge (`assert-asset-task-visible.ts`), WebSocket-Umsortieren und alles andere, was diese Prädikate nutzt; der Kalender-Feed bleibt per `denyTaskScoped` gesperrt. Spalten verbirgt die Regel nicht (`columnVisibleCondition` unverändert).
+- Verlauf: `status-change-visible-condition.ts` bekommt im `StatusEntry` die `taskId` und verbirgt auch Einträge, die eine Spalte vor dem Einstieg der Karte nennen. Alle fünf Aufrufer reichen sie durch (`get-activities`, `get-workspace-activities`, `get-notifications`, `resource-access`, `global-search`).
+- Verschieben: `TouchedColumn` trägt beim Hineinlegen einer bestehenden Karte deren `taskId` (`columnChange(…, taskId)`); `assertCardEntriesKept` (`task-scope/assert-card-entries-kept.ts`) antwortet in `require-column-unlocked.ts` nach `assertColumnsVisible` und vor der Sperre mit 403. Die Spalte ist sichtbar, deshalb kein 400 `Invalid status`. Anlegen, Import und Duplizieren betrifft das nicht (neue Karten haben keinen Einstieg).
+- Warnung: `warnUnknownTaskEntryColumns` in `warn-unknown-entry-columns.ts` prüft den Slug im Projekt der Karte, einmal je Slug und Projekt (ohne Karten-ID oder -Titel).
+
+**Dateien:**
+- Migration `apps/api/drizzle/0072_pegasus_card_entry_column.sql` (idempotent), `meta/0072_snapshot.json`, `_journal.json`; `database/schema.ts`
+- `pegasus-visibility/{schema,index,warn-unknown-entry-columns,changed-scope-emails}.ts`, `pegasus-visibility/controllers/{set-task-unit,set-task-units,get-user-scopes,replace-user-scopes}.ts`
+- `task-scope/{task-scope,compose-task-scope,load-task-scopes,task-visible-condition,status-change-visible-condition}.ts`, neu: `task-scope/{card-entry-hidden-condition,assert-card-entries-kept}.ts`
+- `column-lock/column-change.ts`, `task/controllers/require-column-unlocked.ts`; Aufrufer der Verlaufsregel (siehe oben); `apps/docs/openapi.json`
+
+**Beim Sync beachten:**
+- Neue Aufrufer von `statusChange(s)VisibleCondition` brauchen `taskId`.
+- Neue Wege, die eine bestehende Karte in eine Spalte legen: `columnChange` mit `taskId` aufrufen und in `card-entry.test.ts` absichern.
 
 ### PEGA-66 — Frist je Lead sichtbar (Board-Teil)
 
