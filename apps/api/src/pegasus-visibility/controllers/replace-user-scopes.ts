@@ -45,6 +45,7 @@ async function replaceUserScopes(
         mode: user.mode,
         permissions: [...new Set(user.permissions)].sort(),
         entryColumn: user.entryColumn ?? null,
+        entryFromCard: user.entryFromCard ?? false,
         updatedAt,
       })),
     );

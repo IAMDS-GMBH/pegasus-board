@@ -1,16 +1,18 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db, { schema } from "../../database";
+import type { TaskUnitInput } from "../schema";
+import { warnUnknownTaskEntryColumns } from "../warn-unknown-entry-columns";
 
 // Tasks not listed keep their unit. One unknown or foreign task rejects the
 // whole request so the Hub never half-applies a reconciliation.
 async function setTaskUnits(
   workspaceId: string,
-  tasks: ReadonlyArray<{ taskId: string; unitId: string }>,
+  tasks: readonly TaskUnitInput[],
 ) {
   if (tasks.length === 0) return { tasks: 0 };
 
-  return db.transaction(async (tx) => {
+  const stored = await db.transaction(async (tx) => {
     const ids = tasks.map((task) => task.taskId);
     const found = await tx
       .select({ id: schema.taskTable.id })
@@ -35,13 +37,24 @@ async function setTaskUnits(
 
     await tx
       .insert(schema.pegasusTaskUnitTable)
-      .values([...tasks])
+      .values(
+        tasks.map(({ taskId, unitId, entryColumn }) => ({
+          taskId,
+          unitId,
+          entryColumn: entryColumn ?? null,
+        })),
+      )
       .onConflictDoUpdate({
         target: schema.pegasusTaskUnitTable.taskId,
-        set: { unitId: sql`excluded.unit_id` },
+        set: {
+          unitId: sql`excluded.unit_id`,
+          entryColumn: sql`excluded.entry_column`,
+        },
       });
     return { tasks: tasks.length };
   });
+  await warnUnknownTaskEntryColumns(tasks);
+  return stored;
 }
 
 export default setTaskUnits;

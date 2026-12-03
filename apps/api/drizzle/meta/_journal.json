@@ -505,6 +505,13 @@
       "when": 1796135659697,
       "tag": "0071_pegasus_entry_column",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1796286792768,
+      "tag": "0072_pegasus_card_entry_column",
+      "breakpoints": true
     }
   ]
 }

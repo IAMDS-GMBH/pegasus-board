@@ -8,6 +8,7 @@ import {
 import db from "../../database";
 import { projectTable, taskTable } from "../../database/schema";
 import { assertProjectAccess } from "../../project-access/assert-project-access";
+import { assertCardEntriesKept } from "../../task-scope/assert-card-entries-kept";
 import { assertColumnsVisible } from "../../task-scope/assert-columns-visible";
 import { readJsonBody } from "../../utils/read-json-body";
 import { resolveDestinationStatus } from "./move-task";
@@ -21,12 +22,16 @@ import { resolveDestinationStatus } from "./move-task";
 // The Nachtrag (26.11.2026) adds restricted columns: members who do not see
 // them may not put a card into one either. That is checked first, so the lock
 // message never names a column the caller may not see.
+//
+// PEGA-61: a member following the card may not put an existing card before
+// its own entry column either (`assertCardEntriesKept`).
 
 async function assertColumnsUsable(
   c: Context,
   touched: readonly TouchedColumn[],
 ): Promise<void> {
   await assertColumnsVisible(c, touched);
+  await assertCardEntriesKept(c, touched);
   await assertColumnsUnlocked(c, touched);
 }
 
@@ -56,7 +61,7 @@ export async function requireTaskColumnUnlocked(c: Context, next: Next) {
   if (task) {
     await assertColumnsUsable(
       c,
-      columnChange(task.projectId, task.status, status),
+      columnChange(task.projectId, task.status, status, task.id),
     );
   }
   return next();
@@ -79,6 +84,7 @@ export async function requireReorderColumnsUnlocked(c: Context, next: Next) {
         row.projectId,
         row.status,
         moves.find((task) => task.id === row.id)?.status,
+        row.id,
       ),
     ),
   );
@@ -92,7 +98,9 @@ export async function requireBulkColumnsUnlocked(c: Context, next: Next) {
     const current = await loadTasks(stringsOf(taskIds));
     await assertColumnsUsable(
       c,
-      current.flatMap((row) => columnChange(row.projectId, row.status, value)),
+      current.flatMap((row) =>
+        columnChange(row.projectId, row.status, value, row.id),
+      ),
     );
   }
   return next();
@@ -147,7 +155,7 @@ export async function requireMoveColumnsUnlocked(c: Context, next: Next) {
     );
     await assertColumnsUsable(c, [
       ...columnChange(task.projectId, null, task.status),
-      ...columnChange(destinationProjectId, null, destination),
+      ...columnChange(destinationProjectId, null, destination, task.id),
     ]);
   }
   return next();

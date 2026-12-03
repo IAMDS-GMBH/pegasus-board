@@ -13,6 +13,7 @@ import {
   projectTable,
   taskTable,
 } from "../database/schema";
+import { cardEntryHiddenCondition } from "./card-entry-hidden-condition";
 import {
   aliasedColumn,
   columnHiddenCondition,
@@ -48,14 +49,19 @@ export function outsideRestrictedColumn(
 }
 
 /**
- * Pegasus fork (PEGA-172): the task does not sit in a column the scope hides
- * (restricted, or before the entry column). `undefined` when none is hidden.
+ * Pegasus fork (PEGA-172, PEGA-61): the task does not sit in a column the
+ * scope hides (restricted, or before the entry column), nor before its own
+ * entry column. `undefined` when nothing is hidden.
  */
 function outsideHiddenColumn(
   scope: TaskScope,
-  task: Pick<TaskColumns, "projectId" | "status">,
+  task: Pick<TaskColumns, "id" | "projectId" | "status">,
 ): SQL | undefined {
-  const hidden = columnHiddenCondition(scope, aliasedColumn("hidden_column"));
+  const column = aliasedColumn("hidden_column");
+  const hidden = or(
+    columnHiddenCondition(scope, column),
+    cardEntryHiddenCondition(scope, column, task.id),
+  );
   if (!hidden) return undefined;
   return sql`not exists (select 1 from ${columnTable} as hidden_column where hidden_column.project_id = ${task.projectId} and hidden_column.slug = ${task.status} and ${hidden})`;
 }

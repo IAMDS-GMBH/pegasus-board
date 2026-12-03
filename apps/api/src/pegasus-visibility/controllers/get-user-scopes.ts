@@ -22,6 +22,7 @@ async function getUserScopes(workspaceId: string) {
         .map((unit) => unit.unitId),
       permissions: scope.permissions,
       entryColumn: scope.entryColumn,
+      entryFromCard: scope.entryFromCard,
       updatedAt: scope.updatedAt,
     })),
   };

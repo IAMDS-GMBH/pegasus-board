@@ -456,6 +456,7 @@ async function globalSearch(params: SearchParams): Promise<{
           // Pegasus fork (PEGA-170): no moves through restricted columns.
           statusChangesVisibleCondition(taskScopes, {
             eventData: activityTable.eventData,
+            taskId: taskTable.id,
             projectIds: [
               taskTable.projectId,
               sql`${activityTable.eventData}->>'fromProjectId'`,

@@ -59,6 +59,7 @@ export type ScopeInput = {
   unitIds: string[];
   permissions?: string[];
   entryColumn?: string | null;
+  entryFromCard?: boolean;
 };
 
 async function addMember(workspaceId: string, email: string, role: string) {
