@@ -91,7 +91,7 @@ const setTaskUnitRoute = createRoute({
   tags: TAGS,
   summary: "Set the unit of a task",
   description:
-    "Sets the unit of the task's lead, or removes it with null. A task without a unit is visible only to users with mode `all`.",
+    "Sets the unit of the task's lead and the card's entry column, or removes both with a null unit. A task without a unit is visible only to users with mode `all`.",
   middleware: [
     workspaceAccess.fromTaskId("taskId"),
     ...manageSettings,
@@ -147,8 +147,8 @@ const pegasusVisibility = apiRouter()
   })
   .openapi(setTaskUnitRoute, async (c) => {
     const { taskId } = c.req.valid("param");
-    const { unitId } = c.req.valid("json");
-    return c.json(await setTaskUnit(taskId, unitId), 200);
+    const { unitId, entryColumn } = c.req.valid("json");
+    return c.json(await setTaskUnit(taskId, unitId, entryColumn ?? null), 200);
   })
   .openapi(setTaskUnitsRoute, async (c) => {
     const { workspaceId } = c.req.valid("param");

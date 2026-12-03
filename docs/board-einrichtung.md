@@ -148,6 +148,30 @@ Phase, Sperre und Einschränkung sind Eigenschaften der Spalte. Sie lassen sich 
 - **Was alle anderen nicht können:** eine Karte in eine eingeschränkte Spalte legen, weder beim Anlegen, Importieren, Statuswechsel, Umsortieren, Sammeländern noch beim Verschieben in ein anderes Projekt. Die API antwortet wie bei einem unbekannten Status mit 400 `Invalid status`, damit die Spalte unsichtbar bleibt.
 - **Kalender-Feed und Integrations-Sync** stehen Mitgliedern mit eingeschränkter Sicht nicht zur Verfügung (403), also auch Führungskräften ohne `LEAD_READ_INTAKE`, die alle Einheiten sehen. Beide lassen sich nicht auf den Sichtbereich zuschneiden.
 
+### Board-Einstieg je Mitglied (PEGA-172)
+
+Ab welcher Spalte ein Mitglied das Board sieht, legt der Hub je Nutzer fest („Board-Einstieg“, zum Beispiel ab „Qualifizierung“). Er schickt den Slug dieser Spalte im Sichtbereich-Snapshot (`PUT /pegasus-visibility/workspace/{workspaceId}/users`, Feld `entryColumn`; `null` oder fehlend heißt keine Grenze). Im Board gibt es dafür keine Einstellung.
+
+- **Was verborgen ist:** jede Spalte, die im selben Projekt vor der Einstiegsspalte steht (kleinere Position), und jede Karte darin, und zwar überall dort, wo auch eingeschränkte Spalten verborgen sind (siehe oben): Board, Liste, Spaltenliste, Suche, Zähler, „Meine Aufgaben“, Verlauf, Benachrichtigungen, Export, Anhänge, Workflow-Regeln. Eine Karte dorthin legen lehnt die API mit 400 `Invalid status` ab. Eingeschränkte Spalten bleiben für Mitglieder ohne `LEAD_READ_INTAKE` zusätzlich verborgen, auch hinter der Einstiegsspalte.
+- **Slug, nicht Name:** Maßgeblich ist der Slug. Eine umbenannte Spalte behält ihren Slug; „Qualifizierung“ heißt im Board-Skript weiter `unbearbeitet`. Umsortieren der Spalten verschiebt die Grenze mit.
+- **Je Projekt:** Der Slug gilt in jedem Projekt des Workspace für sich. Ein Projekt ohne Spalte mit diesem Slug zeigt dem Mitglied alle Spalten; das Board schreibt dann beim Push eine Warnung ins Log („Pegasus entry column … not found in project …“). Die Warnung ist der Hinweis, die Vorgabe im Hub oder die Spalten des Projekts zu prüfen.
+- **Wer alles sieht:** Workspace-Owner, Instanz-Admins und das Systemkonto aus `PEGASUS_HUB_USER_ID`, auch wenn der Snapshot für sie einen Einstieg nennt. In einem Workspace, den der Hub nicht verwaltet, gilt kein Einstieg.
+- **Live:** Ändert ein Snapshot Einstieg, Einheiten, Modus oder Rechte eines Mitglieds, laden seine offenen Boards und Listen ohne Reload und ohne neue Anmeldung neu. Offene Boards anderer Mitglieder im Workspace laden einmal mit, sehen aber nichts Neues.
+
+### Board-Einstieg je Karte (PEGA-61, Paketweg)
+
+Hat eine Führungskraft keinen eigenen Board-Einstieg, kann der Hub ihr die Karten je nach Paket der Kampagne zeigen: Paket 1 ab „Qualifizierung“, Paket 2 ab „In Kontakt“ (`in-kontakt`), Paket 3 ab „Terminiert“ (`terminiert`). Dafür schickt er zwei Felder, beide optional (ältere Hubs funktionieren weiter):
+
+- je Karte mit der Einheit (`PUT /pegasus-visibility/task/{taskId}/unit` und `PUT …/workspace/{workspaceId}/tasks`) `entryColumn`, den Slug der ersten Spalte, in der die Karte gezeigt wird. `null` oder fehlend heißt keine Grenze. Eine Karte ohne Einheit (`unitId: null`) verliert auch den Einstieg.
+- je Nutzer im Sichtbereich-Snapshot `entryFromCard: true`. Fehlend heißt `false`.
+
+- **Was verborgen ist:** eine Karte, solange ihre Spalte im Projekt vor der Spalte mit dem Einstiegs-Slug der Karte steht, überall dort, wo auch der Board-Einstieg je Mitglied gilt (Board, Liste, Suche, Zähler, „Meine Aufgaben“, Benachrichtigungen, Anhänge, Export usw.). Die **Spalten** bleiben sichtbar; andere Karten darin auch. Erreicht die Karte ihre Einstiegsspalte, taucht sie auf. Im Verlauf bleiben Statuswechsel verborgen, die eine Spalte vor dem Einstieg der Karte nennen.
+- **Verschieben:** Eine solche Führungskraft kann eine Karte nicht vor deren Einstiegsspalte legen (403), damit sie ihr nicht unter den Händen verschwindet. In die Einstiegsspalte und dahinter geht es; Karten ohne Einstieg lassen sich frei verschieben.
+- **Eigener Einstieg gewinnt:** Nennt der Snapshot für das Mitglied ein `entryColumn`, gilt nur dieses; `entryFromCard` wird dann ignoriert.
+- **Ohne Grenze bleiben:** Karten ohne Einheit, ohne Einstieg oder mit einem Slug, den ihr Projekt nicht hat. Für einen unbekannten Slug schreibt das Board beim Push eine Warnung ins Log („Pegasus card entry column … not found in project …“, je Slug und Projekt, mit Anzahl der Karten).
+- **Wer alles sieht:** wie beim Board-Einstieg je Mitglied (Owner, Instanz-Admins, Systemkonto; Workspaces ohne Hub).
+- **Live:** Ändert ein Snapshot `entryFromCard`, laden die offenen Boards des Mitglieds neu. Ändert der Hub nur den Einstieg einer Karte, sieht das Mitglied das beim nächsten Laden; die Übergabe selbst (Zuweisen) meldet der Hub ohnehin.
+
 ## 5. Nicht Teil des Skripts
 
 - **Rollen (PEGA-142):** Was ein Mitglied bei Leads sieht und tun darf, kommt aus dem Pegasus-Hub, nicht aus der Kaneo-Rolle. Im Board gibt es deshalb nur zwei Rollen:

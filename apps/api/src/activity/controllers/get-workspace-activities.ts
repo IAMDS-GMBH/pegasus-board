@@ -73,6 +73,7 @@ async function getWorkspaceActivities(
         taskVisibleCondition(scope),
         statusChangeVisibleCondition(scope, {
           eventData: activityTable.eventData,
+          taskId: taskTable.id,
           projectIds: [
             taskTable.projectId,
             sql`${activityTable.eventData}->>'fromProjectId'`,

@@ -149,6 +149,8 @@ export function useUserWebSocket() {
               ["labels", workspaceId],
               ["workspace-users", workspaceId, "project-access"],
               ["notifications"],
+              // Fork (PEGA-172): a Hub snapshot may change the rights too.
+              ["workspace-capabilities", workspaceId],
             ])
               void queryClient.invalidateQueries({ queryKey });
             reconcileProjectAccess(queryClient, workspaceId, () => !disposed);

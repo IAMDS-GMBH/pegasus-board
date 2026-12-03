@@ -1531,6 +1531,12 @@ export const pegasusUserScopeTable = pgTable(
       .array()
       .default(sql`'{}'::text[]`)
       .notNull(),
+    // PEGA-172: slug of the first column the user sees in each project;
+    // columns before it and their cards are hidden. Null: no limit.
+    entryColumn: text("entry_column"),
+    // PEGA-61: without an own entry column, follow each card's
+    // (`pegasus_task_unit.entry_column`).
+    entryFromCard: boolean("entry_from_card").default(false).notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" })
       .default(utcNow)
       .notNull(),
@@ -1591,6 +1597,9 @@ export const pegasusTaskUnitTable = pgTable(
         onUpdate: "cascade",
       }),
     unitId: text("unit_id").notNull(),
+    // PEGA-61: slug of the first column in which the card is shown to users
+    // who follow the card (its campaign's Paket). Null: no limit.
+    entryColumn: text("entry_column"),
   },
   (table) => [index("pegasus_task_unit_unitId_idx").on(table.unitId)],
 );

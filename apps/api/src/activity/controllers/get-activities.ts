@@ -19,6 +19,7 @@ async function getActivitiesFromTaskId(
         eq(activity.taskId, taskId),
         statusChangeVisibleCondition(scope, {
           eventData: activity.eventData,
+          taskId: sql`${taskId}`,
           projectIds: [
             // Plain names: the relational query would alias task columns too.
             sql`(select history_task.project_id from task as history_task where history_task.id = ${taskId})`,
