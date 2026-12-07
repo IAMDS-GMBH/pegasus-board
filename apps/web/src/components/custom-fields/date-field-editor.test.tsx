@@ -73,6 +73,32 @@ describe("DateFieldEditor", () => {
     expect(onSelect).toHaveBeenCalledWith("2026-10-28T08:30:00.000Z");
   });
 
+  it("saves a time typed for a day when the time input loses focus", () => {
+    const { onSelect, time } = renderEditor("2026-10-28");
+
+    fireEvent.change(time, { target: { value: "14:30" } });
+    fireEvent.blur(time);
+
+    expect(onSelect).toHaveBeenCalledWith("2026-10-28T13:30:00.000Z");
+  });
+
+  it("saves once when Enter is followed by blur", () => {
+    const { onSelect, time, enterTime } = renderEditor("2026-10-28");
+
+    enterTime("14:30");
+    fireEvent.blur(time);
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not save on blur when the time is unchanged", () => {
+    const { onSelect, time } = renderEditor("2026-10-28T12:00:00.000Z");
+
+    fireEvent.blur(time);
+
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
   it("saves only the day when the time is cleared", () => {
     const { onSelect, enterTime } = renderEditor("2026-10-28T12:00:00.000Z");
 
