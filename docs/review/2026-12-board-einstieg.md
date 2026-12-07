@@ -69,7 +69,6 @@ Web: `PROJECT_ACCESS_CHANGED` lädt zusätzlich die Capabilities (`["workspace-c
 ## 3. Grenzen und Folgearbeiten
 
 - **Browser-Nachweis offen.** Der Live-Pfad ist durch Tests belegt: Ereignis beim Push (Integration), Zustellung an Nutzer und Boards (WebSocket-Unit-Test), Cache-Invalidierung im Web (Unit-Test). `PROJECT_UPDATED` → Board neu laden ist der bestehende, seit PEGA-90 im Browser geprüfte Pfad. Ein Playwright-Lauf gegen die E2E-Umgebung (zwei Kontexte, Push als Systemkonto, Board im zweiten Kontext ohne Navigation) steht aus.
-- **Migration 0071 kollidiert mit PR #25** (PEGA-123, `0071_custom_field_hub_properties`). Wer als Zweiter merged, nummeriert um; die SQL ist idempotent.
 - **Hub-Snapshot und `main` sind nicht deckungsgleich.** Die Operation `replacePegasusUserScopes`/`getPegasusUserScopes` ist byteweise gleich. Der übrige Kaneo-Snapshot im Hub (`th_PEGA-172`) kennt noch nicht die seit PEGA-66 und PEGA-80 gemergten Teile (`/task/overdue`, `notificationSettingsUrl`, `manageIntegrations`, Fehlertexte „member the Pegasus Hub governs“). Der nächste `kaneo:spec:pull` holt sie; für PEGA-172 ist er ein leerer Diff.
 - Mehrere Spalten mit demselben Slug in einem Projekt (Kaneo verhindert das nicht per Index): maßgeblich ist die hinterste.
 
