@@ -79,6 +79,30 @@ Pfadangaben beziehen sich auf die Repo-Wurzel.
 | 6 | Mobile App | **offen**: zeigt Hub-Werte noch bearbeitbar und Termine ohne Uhrzeit; die API weist Änderungen mit 403 ab. |
 | 7 | Hub legt `Vorname`/`Nachname` in einem Projekt mit Karten an | **Hub**: zuerst ohne Pflicht anlegen, füllen, dann `required` setzen (Entscheidung 2). |
 | 8 | Webhook für Werte, die beim Anlegen einer Karte gesetzt werden | **gewollt**: deckt `task.created` |
+| 9 | Feld ist Pflicht **und** `hubManaged`, ohne Standardwert | **offen, Fehler**: Karten anlegen geht nur noch für den Hub, Duplizieren für niemanden. Siehe 3.1. |
+
+### 3.1 Offen: Pflichtfeld, das nur der Hub füllt (Code-Review PR #25, Punkt 3)
+
+Gefunden im Code-Review von PR #25 am 2026-12-07, per Wegwerf-Test gegen die echte API bestätigt und noch nicht behoben. Der Hub legt `Lead-ID` mit `required: true, hubManaged: true` an. In einem Projekt ohne Karten ist das erlaubt (200). Danach:
+
+| Anfrage | Ergebnis |
+|---|---|
+| Mitglied legt Karte ohne Lead-ID an | 400 `Custom field "Lead-ID" is required to create a task.` |
+| Mitglied legt Karte mit Lead-ID an | 403 `HUB_MANAGED_FIELD` |
+| Hub legt Karte mit Lead-ID an | 200 |
+| Mitglied dupliziert diese Karte | 400, Pflichtfeld |
+| Hub dupliziert diese Karte | 400, Pflichtfeld |
+
+Ursache:
+- Anlegen: `assertMaySetValues` lehnt den Wert von Nicht-Hub-Nutzern ab, `assertRequiredCustomFields` verlangt ihn aber trotzdem ([create-task.ts](../../apps/api/src/task/controllers/create-task.ts)). Das Anlege-Modal blendet `hubManaged`-Felder ohnehin aus ([create-task-modal.tsx](../../apps/web/src/components/shared/modals/create-task-modal.tsx)).
+- Duplizieren: [duplicate-task.ts](../../apps/api/src/task/controllers/duplicate-task.ts) lässt `hubManaged`-Werte absichtlich weg, damit keine zweite Karte dieselbe Lead-ID bekommt. Die Pflichtprüfung danach schlägt für alle fehl, auch für den Hub.
+
+Zu entscheiden: Was bedeutet „Pflicht“ bei einem Feld, das nur der Hub füllt?
+- **A (Empfehlung): Pflicht gilt nur für den Hub.** Legt der Hub eine Karte an, muss er den Wert schicken. Legt ein Mitglied eine Karte an oder wird dupliziert, entfällt die Pflichtprüfung für `hubManaged`-Felder, und der Hub trägt den Wert nach. Änderung in `create-task.ts` und `duplicate-task.ts`.
+- **B: Kombination verbieten.** Pflicht + `hubManaged` ohne Standardwert wird beim Anlegen und Ändern des Felds mit neuem Fehlercode abgelehnt. Ein Standardwert ist bei einer Lead-ID sinnlos, also wären `hubManaged`-Felder praktisch nie Pflicht. Braucht einen i18n-Fehlertext im Feld-Dialog.
+- **C: Auf solchen Boards legt nur der Hub Karten an.** Dann nur das Duplizieren beheben.
+
+Vorgehen beim Beheben: zuerst ein Test in `tests/api-integration/custom-field-hub-properties.test.ts`, der das Szenario oben nachstellt und rot läuft.
 
 ---
 
