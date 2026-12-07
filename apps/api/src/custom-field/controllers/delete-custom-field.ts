@@ -13,6 +13,7 @@ async function deleteCustomField(id: string, userId?: string) {
     .select({
       name: customFieldDefinitionTable.name,
       hubDefined: customFieldDefinitionTable.hubDefined,
+      hubManaged: customFieldDefinitionTable.hubManaged,
       projectId: customFieldDefinitionTable.projectId,
       workspaceId: projectTable.workspaceId,
     })

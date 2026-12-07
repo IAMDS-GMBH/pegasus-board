@@ -12,11 +12,16 @@ function isHub(userId: string | undefined) {
 
 export function assertMayChangeDefinition(
   userId: string | undefined,
-  field: { name: string; hubDefined: boolean },
+  field: { name: string; hubDefined: boolean; hubManaged: boolean },
   input: HubFieldProperties = {},
 ) {
+  const changesFlag = (flag: "hubDefined" | "hubManaged") =>
+    input[flag] !== undefined && input[flag] !== field[flag];
   const touchesHub =
-    field.hubDefined || input.hubDefined === true || input.hubManaged === true;
+    field.hubDefined ||
+    field.hubManaged ||
+    changesFlag("hubDefined") ||
+    changesFlag("hubManaged");
   if (!touchesHub || isHub(userId)) return;
 
   throw new ApiError(403, {

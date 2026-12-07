@@ -322,6 +322,54 @@ describe("custom field hub properties", () => {
       expect(await fieldNames(project.id)).toEqual([]);
     });
 
+    it.each(NOT_HUB)(
+      "rejects unlocking a hubManaged field as %s",
+      async (role) => {
+        const { project, users } = await setup();
+        const field = await seedField(project.id, {
+          name: "Lead-ID",
+          hubManaged: true,
+        });
+
+        const response = await as(users[role])(
+          "PUT",
+          `/custom-field/${field.id}`,
+          { hubManaged: false },
+        );
+
+        expect(response.status).toBe(403);
+        expect(await readErrorBody(response)).toMatchObject({
+          code: "HUB_DEFINED_FIELD",
+          fields: ["Lead-ID"],
+        });
+        expect(await readField(field.id)).toMatchObject({ hubManaged: true });
+      },
+    );
+
+    it("lets only the Hub delete a hubManaged field", async () => {
+      const { project, users } = await setup();
+      const field = await seedField(project.id, {
+        name: "Lead-ID",
+        hubManaged: true,
+      });
+
+      for (const role of NOT_HUB) {
+        const response = await as(users[role])(
+          "DELETE",
+          `/custom-field/${field.id}`,
+        );
+        expect(response.status).toBe(403);
+      }
+      expect(await fieldNames(project.id)).toEqual(["Lead-ID"]);
+
+      const response = await as(users.hub)(
+        "DELETE",
+        `/custom-field/${field.id}`,
+      );
+      expect(response.status).toBe(200);
+      expect(await fieldNames(project.id)).toEqual([]);
+    });
+
     it("lets the Hub change a Hub field", async () => {
       const { project, users } = await setup();
       const field = await seedField(project.id, companyField);
