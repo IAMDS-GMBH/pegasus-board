@@ -15,6 +15,7 @@ import {
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { HTTPException } from "hono/http-exception";
+import { publicExternalLink } from "../../project/controllers/public-external-link";
 import {
   columnTable,
   customFieldDefinitionTable,
@@ -34,6 +35,7 @@ import {
   projectDescriptionDeferred,
 } from "../description-pages";
 import { taskIsCompleted } from "../task-is-completed";
+import { isSubtask } from "../is-subtask";
 import { getSubtaskCounts } from "../get-subtask-counts";
 import { columnVisibleCondition } from "../../task-scope/column-visible-condition";
 import type { TaskScope } from "../../task-scope/task-scope";
@@ -284,6 +286,7 @@ async function getTasksPage(
 
   const taskSelection = {
     id: taskTable.id,
+    isSubtask: options.publicOnly ? sql<boolean>`false` : isSubtask,
     title: taskTable.title,
     number: taskTable.number,
     description: boardDescription,
@@ -292,6 +295,7 @@ async function getTasksPage(
     priority: taskTable.priority,
     startDate: taskTable.startDate,
     dueDate: taskTable.dueDate,
+    recurrence: taskTable.recurrence,
     position: taskTable.position,
     createdAt: taskTable.createdAt,
     userId: taskTable.userId,
@@ -385,10 +389,13 @@ async function getTasksPage(
     if (!taskExternalLinksMap.has(externalLink.taskId)) {
       taskExternalLinksMap.set(externalLink.taskId, []);
     }
-    taskExternalLinksMap.get(externalLink.taskId)?.push({
+    const link = {
       ...externalLink,
       metadata: parseMetadata(externalLink.metadata),
-    });
+    };
+    taskExternalLinksMap
+      .get(externalLink.taskId)
+      ?.push(options.publicOnly ? publicExternalLink(link) : link);
   }
 
   const projectColumns = await db
@@ -572,6 +579,7 @@ async function getTasksPage(
       description: project.description,
       descriptionDeferred: project.descriptionDeferred,
       isPublic: project.isPublic,
+      includeSubtasks: project.includeSubtasks,
       workspaceId: project.workspaceId,
       backgroundVersion: project.backgroundVersion,
       columns,

@@ -11,6 +11,9 @@ const data = vi.hoisted(() => ({ projects: [] as unknown[] }));
 vi.mock("@/hooks/queries/project/use-get-projects", () => ({
   default: () => ({ data: data.projects, isPending: false, isError: false }),
 }));
+vi.mock("@/hooks/use-board-hover-prefetch", () => ({
+  useBoardHoverPrefetch: () => () => ({}),
+}));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
 }));

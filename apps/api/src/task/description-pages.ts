@@ -1,6 +1,7 @@
 import { and, asc, eq, gt, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { projectTable, taskTable } from "../database/schema";
+import { workspaceIsActive } from "../workspace/archive/active-workspace-sql";
 import { boundedTaskRead } from "./bounded-read";
 import type { TaskScope } from "../task-scope/task-scope";
 import {
@@ -37,6 +38,7 @@ export async function getDescriptionPage(
       conditions.push(
         eq(taskTable.projectId, options.publicProjectId),
         eq(projectTable.isPublic, true),
+        workspaceIsActive(projectTable.workspaceId),
         outsideRestrictedColumn(), // Pegasus fork (PEGA-170)
       );
     if (options.version)
@@ -115,6 +117,7 @@ export async function getPublicProjectDescriptionPage(
         and(
           eq(projectTable.id, projectId),
           eq(projectTable.isPublic, true),
+          workspaceIsActive(projectTable.workspaceId),
           options.version
             ? sql`${projectTable}.xmin::text = ${options.version}`
             : undefined,

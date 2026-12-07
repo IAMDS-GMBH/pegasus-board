@@ -3,7 +3,10 @@ import { TEXT_FIELD_INPUTS } from "@/components/custom-fields/text-field-inputs"
 import { CheckboxDefaultSelect } from "@/components/project/custom-fields/field-dialog/checkbox-default-select";
 import { ChoiceDefaultSelect } from "@/components/project/custom-fields/field-dialog/choice-default-select";
 import { DateDefaultPicker } from "@/components/project/custom-fields/field-dialog/date-default-picker";
-import type { FieldFormState } from "@/components/project/custom-fields/field-dialog/field-form";
+import {
+  type FieldFormState,
+  visibleOptions,
+} from "@/components/project/custom-fields/field-dialog/field-form";
 import { MultiChoiceDefaultSelect } from "@/components/project/custom-fields/field-dialog/multi-choice-default-select";
 import { Input } from "@/components/ui/input";
 
@@ -45,7 +48,7 @@ export function FieldDefaultInput({
     case "dropdown":
       return form.multiple ? (
         <MultiChoiceDefaultSelect
-          options={form.options}
+          options={visibleOptions(form)}
           value={form.defaultValues}
           labelledBy={labelledBy}
           onChange={(defaultValues) =>
@@ -54,7 +57,7 @@ export function FieldDefaultInput({
         />
       ) : (
         <ChoiceDefaultSelect
-          options={form.options}
+          options={visibleOptions(form)}
           value={form.defaultValue}
           labelledBy={labelledBy}
           clearable={!form.required}

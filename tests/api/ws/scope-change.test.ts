@@ -30,11 +30,16 @@ vi.mock("../../../apps/api/src/database", () => ({
     select: (fields: Record<string, unknown>) => ({
       from: () => ({
         where: () =>
-          fields.role
-            ? Promise.resolve([])
-            : fields.userId
-              ? Promise.resolve([{ userId: "user" }, { userId: "viewer" }])
-              : { limit: async () => [{ workspaceId: "ws" }] },
+          fields.role && fields.userId
+            ? Promise.resolve([
+                { userId: "user", role: "member" },
+                { userId: "viewer", role: "member" },
+              ])
+            : fields.role
+              ? Promise.resolve([])
+              : fields.userId
+                ? Promise.resolve([{ userId: "user" }, { userId: "viewer" }])
+                : { limit: async () => [{ workspaceId: "ws" }] },
       }),
     }),
   },
@@ -45,6 +50,12 @@ vi.mock(
     filterUsersWithProjectAccess: async () => new Set(["user", "viewer"]),
   }),
 );
+vi.mock("../../../apps/api/src/ws/project-read-access", () => ({
+  getProjectReadAccess: async () => ({
+    readers: new Set(["user", "viewer"]),
+    apiKeys: new Map(),
+  }),
+}));
 vi.mock("../../../apps/api/src/events", () => ({ subscribeToEvent: vi.fn() }));
 vi.mock(
   "../../../apps/api/src/project-access/list-workspace-project-ids",

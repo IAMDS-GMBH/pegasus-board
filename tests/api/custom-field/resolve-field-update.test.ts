@@ -10,6 +10,7 @@ const dropdown: CurrentCustomField = {
   required: false,
   defaultValue: "Medium",
   options: ["Small", "Medium", "Large"],
+  hiddenOptions: [],
   showOnCard: false,
   section: null,
   hubDefined: false,
@@ -32,6 +33,16 @@ describe("resolveFieldUpdate", () => {
       resolveFieldUpdate({ ...dropdown, showOnCard: true }, { name: "Size" })
         .showOnCard,
     ).toBe(true);
+  });
+
+  it("preserves hidden options when editing unrelated fields", () => {
+    const field = { ...dropdown, hiddenOptions: ["Large"] };
+
+    expect(resolveFieldUpdate(field, { name: "  T-shirt size " })).toEqual({
+      ...field,
+      name: "T-shirt size",
+      removedOptions: [],
+    });
   });
 
   it("rejects type changes other than dropdown and multiselect", () => {

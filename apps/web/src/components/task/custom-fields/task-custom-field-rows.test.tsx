@@ -40,6 +40,7 @@ const field = (
   required: false,
   defaultValue: null,
   options: null,
+  hiddenOptions: [],
   position,
   showOnCard: false,
   section,

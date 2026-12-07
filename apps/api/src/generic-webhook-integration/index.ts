@@ -92,6 +92,7 @@ const getGenericWebhookIntegrationRoute = createRoute({
   // Fork (PEGA-80): only the integrations page reads this.
   middleware: [
     workspaceAccess.fromProject("projectId"),
+    requireWorkspacePermission({ project: ["read"] }),
     denyHubGoverned,
   ] as const,
   request: { params: projectIdParam },
@@ -101,7 +102,7 @@ const getGenericWebhookIntegrationRoute = createRoute({
       genericWebhookIntegrationSchema.nullable(),
     ),
     403: errorResponse(
-      "No access to the project, or a member the Pegasus Hub governs",
+      "No access to the project, missing project:read permission, or a member the Pegasus Hub governs",
     ),
     404: errorResponse("Project not found"),
   },

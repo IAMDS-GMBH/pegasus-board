@@ -2,6 +2,7 @@ import { Trash2Icon } from "lucide-react";
 import { memo, type TouchEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TaskPullRequests } from "@/components/task/task-pull-requests";
+import { TaskRecurrenceBadge } from "@/components/task/task-recurrence-badge";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -56,14 +57,13 @@ function TaskCardContent({
   onDragTouchStart,
 }: TaskCardContentProps) {
   const { t } = useTranslation();
-  // Narrow selectors: every card subscribes, and a whole-store read would
-  // re-render the full board on each setProject.
+  const columns = useProjectStore((state) =>
+    isFinalColumn === undefined ? state.project?.columns : undefined,
+  );
   const projectId = useProjectStore((state) => state.project?.id);
   const projectSlug = useProjectStore((state) => state.project?.slug);
-  const taskIsCompleted = useProjectStore(
-    (state) =>
-      isFinalColumn ?? isTaskCompleted(task.status, state.project?.columns),
-  );
+  const taskIsCompleted =
+    isFinalColumn ?? isTaskCompleted(task.status, columns);
   const isOverdue = useIsTaskOverdue(task, taskIsCompleted);
   const hasPriority = Boolean(task.priority) && task.priority !== "no-priority";
   const { data: workspace } = useActiveWorkspace();
@@ -222,6 +222,7 @@ function TaskCardContent({
                 {showDueDates && (
                   <DueDateChip task={task} isCompleted={taskIsCompleted} />
                 )}
+                <TaskRecurrenceBadge task={task} />
                 <SubtasksChip task={task} workspaceId={workspaceId} />
                 {showTaskItemCounts && <ChecklistChip task={task} />}
                 <TaskPullRequests

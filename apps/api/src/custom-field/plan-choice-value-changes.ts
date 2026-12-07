@@ -31,7 +31,7 @@ export function planChoiceValueChanges({
   if (used.length > 0) {
     fieldError(
       "CUSTOM_FIELD_OPTION_IN_USE",
-      `Can't remove ${quote(used)} because tasks still use ${used.length === 1 ? "it" : "them"}. Pick a different option on those tasks first.`,
+      `Can't remove ${quote(used)} because tasks still use ${used.length === 1 ? "it" : "them"}. Pick a different option on those tasks first, or hide it instead.`,
     );
   }
 

@@ -28,8 +28,11 @@ vi.mock("@/store/project", () => {
     },
   };
   return {
-    default: (selector?: (value: typeof state) => unknown) =>
-      selector ? selector(state) : state,
+    default: Object.assign(
+      (selector?: (value: typeof state) => unknown) =>
+        selector ? selector(state) : state,
+      { getState: () => state },
+    ),
   };
 });
 vi.mock("@/store/user-preferences", () => {

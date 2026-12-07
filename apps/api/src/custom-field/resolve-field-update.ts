@@ -4,6 +4,7 @@ import {
   convertChoiceValue,
   isChoiceType,
   normalizeOptions,
+  readHiddenOptions,
   readOptions,
 } from "./choice-options";
 import { toStoredCustomFieldValue } from "./stored-value";
@@ -16,6 +17,7 @@ export type CurrentCustomField = {
   required: boolean;
   defaultValue: string | null;
   options: unknown;
+  hiddenOptions: unknown;
   showOnCard: boolean;
   section: string | null;
   hubDefined: boolean;
@@ -28,6 +30,7 @@ export type CustomFieldUpdateInput = HubFieldProperties & {
   required?: boolean;
   defaultValue?: string | null;
   options?: string[];
+  hiddenOptions?: string[];
   showOnCard?: boolean;
 };
 
@@ -37,6 +40,7 @@ export type ResolvedFieldUpdate = {
   required: boolean;
   defaultValue: string | null;
   options: unknown;
+  hiddenOptions: string[];
   showOnCard: boolean;
   section: string | null;
   hubDefined: boolean;
@@ -95,7 +99,10 @@ export function resolveFieldUpdate(
   const name = input.name === undefined ? field.name : input.name.trim();
   if (!name) fieldError("CUSTOM_FIELD_NAME_REQUIRED", "Name cannot be empty");
 
-  if (input.options !== undefined && !isChoiceType(type)) {
+  if (
+    (input.options !== undefined || input.hiddenOptions !== undefined) &&
+    !isChoiceType(type)
+  ) {
     fieldError(
       "CUSTOM_FIELD_OPTIONS_NOT_ALLOWED",
       "Only dropdown and multiselect fields have options",
@@ -109,10 +116,17 @@ export function resolveFieldUpdate(
       : normalizeOptions(input.options)
     : null;
 
+  // Without new hidden options, keep the old ones that are still options.
+  const hiddenOptions = !options
+    ? []
+    : input.hiddenOptions === undefined
+      ? readHiddenOptions(field.hiddenOptions, options)
+      : normalizeOptions(input.hiddenOptions);
+
   const required = input.required ?? field.required;
   const defaultValue = resolveDefault(field, type, input.defaultValue);
 
-  assertValidDefinition({ name, type, defaultValue, options });
+  assertValidDefinition({ name, type, defaultValue, options, hiddenOptions });
 
   return {
     name,
@@ -120,6 +134,7 @@ export function resolveFieldUpdate(
     required,
     defaultValue,
     options: options ?? field.options,
+    hiddenOptions,
     showOnCard: input.showOnCard ?? field.showOnCard,
     // Pegasus fork (PEGA-123)
     section:

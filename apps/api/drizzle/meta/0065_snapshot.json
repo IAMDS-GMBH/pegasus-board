@@ -1,6 +1,6 @@
 {
-  "id": "e087a640-199a-4f44-82bc-2792d9848c34",
-  "prevId": "e0be935d-49e3-4578-91a0-aa8a5ced0e0a",
+  "id": "167298bd-a990-4ed5-b09e-57b1386d578a",
+  "prevId": "c1e91718-d7d9-4e95-a7a0-c687aca3240c",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1315,19 +1315,19 @@
           "primaryKey": false,
           "notNull": false
         },
+        "hidden_options": {
+          "name": "hidden_options",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
         "position": {
           "name": "position",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "default": 0
-        },
-        "show_on_card": {
-          "name": "show_on_card",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "created_at": {
           "name": "created_at",
@@ -2848,13 +2848,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "assigned_only": {
-          "name": "assigned_only",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp",
@@ -3156,6 +3149,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
+        },
+        "oidc_sid": {
+          "name": "oidc_sid",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -3164,6 +3163,21 @@
           "columns": [
             {
               "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "session_oidcSid_idx": {
+          "name": "session_oidcSid_idx",
+          "columns": [
+            {
+              "expression": "oidc_sid",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

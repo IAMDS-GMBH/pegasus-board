@@ -8,6 +8,18 @@ Pfadangaben beziehen sich auf die Repo-Wurzel. Fork-Stellen im Code sind mit „
 |---|---|
 | **Letzter Sync** | 2026-10-19, Upstream `main` @ `cfe528c1` (v2.46.2+141), Merge `cee0714f`, Nacharbeit `eb829b17` |
 | **Vorheriger Sync** | 2026-10-05, Upstream @ `cc8e5812` (v2.32.0+44), Merge `eab0abad` |
+| **Sync in Arbeit** | 2026-12, Upstream-Release `v2.50.0` (379 Commits), Branch `chore/sync-upstream-2026-12`; Migrationen noch offen (siehe unten) |
+
+### Sync 2026-12 auf v2.50.0 — Entscheidungen
+
+- **Migrationen (offen):** Upstream belegt 0064–0073 selbst. Journal und Snapshots sind vorerst die von Upstream; die zehn Fork-Migrationen (`0064_workspace_role_assigned_only` … `0073_custom_field_hub_properties`) liegen als SQL noch im Ordner, stehen aber nicht im Journal. Bis zum Umnummerieren auf 0074 ff. fehlen in einer frisch migrierten Datenbank die Fork-Spalten; Integrationstests sind bis dahin nicht aussagekräftig.
+- **Board-Rendering:** Upstream virtualisiert Spalten ab 40 Karten (`column/virtual-card-list.tsx`). Das ersetzt das schrittweise Rendern des Forks; `column/use-progressive-tasks.ts` ist entfallen. Der Fokus-Retry in `focus-task-element.ts` bleibt.
+- **PEGA-89:** `tasksQueryOptions` lädt mit den registrierten Serverfiltern, damit auch `prefetch-board` und andere Beobachter denselben Ausschnitt laden. Die Board-Route liest das Projekt für die Ansicht aus dem Store, weil die Serverfilter aus der Ansicht kommen. Upstreams Feldfilter-Korrektur (#2063) ist durch die Fork-Lösung abgedeckt; `use-get-all-custom-field-values-by-project` bleibt gelöscht.
+- **PEGA-66:** Die Werte des Fälligkeitsfilters liegen jetzt in `lib/task-filters/due-date-filter-values.ts` (mit `overdue`). Upstream verlangt für Datumsfilter auf Karten ohne Datum ein ausdrückliches „Kein Datum“; „Nicht überfällig“ behält Karten ohne Frist trotzdem.
+- **Benachrichtigungen:** Upstreams `notificationReadAccess` (Rechte je Rolle und API-Key) nimmt die `taskScopes` als Pflichtparameter und reicht sie an `notificationResourceAccess` weiter.
+- **Neue Upstream-Routen:** Lesende Routen (Kommentare, Links, Relationen, Zeiten) behalten `requireWorkspacePermission`; der neue Endpunkt `GET /task-relation/project/{projectId}` filtert beide Enden über den Sichtbereich. Schreibende Routen auf Karten (Kommentar bearbeiten/löschen, Link ändern) nutzen `requireLeadPermission(…, "LEAD_EDIT")`, der Export `LEAD_EXPORT` zusätzlich zu Upstreams Kaneo-Rechten.
+- **Better-Auth-Hooks:** Upstream hat `databaseHooks.session.create.before` (OIDC-`sid`); der Fork-Aufruf `joinHubWorkspaces` sitzt jetzt als `after` im selben Block. Ein zweiter `session`-Schlüssel hätte ihn still überschrieben.
+- **WWK-Titel:** Upstreams Instanzname (`useInstanceNameStore`) hat Vorrang; ohne eigenen Namen trägt der Seitentitel den Markennamen.
 
 ---
 
