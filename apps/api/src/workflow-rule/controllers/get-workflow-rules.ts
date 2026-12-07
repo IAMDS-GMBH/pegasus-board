@@ -1,11 +1,13 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import db from "../../database";
 import { columnTable, workflowRuleTable } from "../../database/schema";
+import { columnVisibleCondition } from "../../task-scope/column-visible-condition";
 import type { TaskScope } from "../../task-scope/task-scope";
 
 async function getWorkflowRules(
   projectId: string,
-  // Pegasus fork (PEGA-170): rules into restricted columns stay hidden.
+  // Pegasus fork (PEGA-170, PEGA-172): rules into hidden columns stay hidden.
+  // Rules without a column stay visible: the condition is null-safe.
   scope: TaskScope | null = null,
 ) {
   const rules = await db
@@ -25,9 +27,7 @@ async function getWorkflowRules(
     .where(
       and(
         eq(workflowRuleTable.projectId, projectId),
-        scope?.hidesRestrictedColumns
-          ? sql`${columnTable.isRestricted} is not true`
-          : undefined,
+        columnVisibleCondition(scope),
       ),
     );
 

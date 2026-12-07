@@ -35,6 +35,8 @@ describe("composeTaskScope", () => {
       assignedOnly: true,
       unitIds: null,
       hidesRestrictedColumns: false,
+      entryColumnSlug: null,
+      entryFromCard: false,
     });
   });
 
@@ -48,6 +50,8 @@ describe("composeTaskScope", () => {
         assignedOnly: false,
         unitIds: ["U3", "U6"],
         hidesRestrictedColumns: false,
+        entryColumnSlug: null,
+        entryFromCard: false,
       },
     ],
     [
@@ -58,6 +62,8 @@ describe("composeTaskScope", () => {
         assignedOnly: true,
         unitIds: null,
         hidesRestrictedColumns: false,
+        entryColumnSlug: null,
+        entryFromCard: false,
       },
     ],
   ] as const)("maps the hub mode %s", (mode, unitIds, expected) => {
@@ -87,6 +93,8 @@ describe("composeTaskScope", () => {
         assignedOnly,
         unitIds: [],
         hidesRestrictedColumns: true,
+        entryColumnSlug: null,
+        entryFromCard: false,
       });
     }
   });
@@ -100,6 +108,8 @@ describe("composeTaskScope", () => {
         assignedOnly: true,
         unitIds: ["U3"],
         hidesRestrictedColumns: false,
+        entryColumnSlug: null,
+        entryFromCard: false,
       },
     ],
     [
@@ -110,6 +120,8 @@ describe("composeTaskScope", () => {
         assignedOnly: true,
         unitIds: null,
         hidesRestrictedColumns: false,
+        entryColumnSlug: null,
+        entryFromCard: false,
       },
     ],
     [
@@ -120,6 +132,8 @@ describe("composeTaskScope", () => {
         assignedOnly: true,
         unitIds: null,
         hidesRestrictedColumns: false,
+        entryColumnSlug: null,
+        entryFromCard: false,
       },
     ],
   ] as const)(
@@ -152,6 +166,8 @@ describe("composeTaskScope", () => {
       assignedOnly: false,
       unitIds: null,
       hidesRestrictedColumns: true,
+      entryColumnSlug: null,
+      entryFromCard: false,
     });
     expect(
       composeTaskScope({
@@ -166,6 +182,8 @@ describe("composeTaskScope", () => {
       assignedOnly: false,
       unitIds: ["U3"],
       hidesRestrictedColumns: true,
+      entryColumnSlug: null,
+      entryFromCard: false,
     });
   });
 
@@ -176,6 +194,129 @@ describe("composeTaskScope", () => {
         assignedOnly: false,
         managed: false,
         hub: null,
+        readsIntake: false,
+      }),
+    ).toBeNull();
+  });
+
+  // Pegasus fork (PEGA-172): the Board-Einstieg the Hub sends per member.
+  it("hides the columns before the entry column even from a member who sees everything else", () => {
+    expect(
+      composeTaskScope({
+        userId,
+        assignedOnly: false,
+        managed: true,
+        hub: { mode: "all", unitIds: [], entryColumn: "beratung" },
+        readsIntake: true,
+      }),
+    ).toEqual({
+      userId,
+      assignedOnly: false,
+      unitIds: null,
+      hidesRestrictedColumns: false,
+      entryColumnSlug: "beratung",
+      entryFromCard: false,
+    });
+  });
+
+  it("combines the entry column with the other restrictions", () => {
+    expect(
+      composeTaskScope({
+        userId,
+        assignedOnly: true,
+        managed: true,
+        hub: { mode: "units", unitIds: ["U3"], entryColumn: "beratung" },
+        readsIntake: false,
+      }),
+    ).toEqual({
+      userId,
+      assignedOnly: true,
+      unitIds: ["U3"],
+      hidesRestrictedColumns: true,
+      entryColumnSlug: "beratung",
+      entryFromCard: false,
+    });
+  });
+
+  it.each([null, undefined])(
+    "imposes no entry column when the Hub sends %s",
+    (entryColumn) => {
+      expect(
+        composeTaskScope({
+          userId,
+          assignedOnly: false,
+          managed: true,
+          hub: { mode: "all", unitIds: [], entryColumn },
+          readsIntake: true,
+        }),
+      ).toBeNull();
+    },
+  );
+
+  it("ignores the entry column in a workspace the Hub does not manage", () => {
+    expect(
+      composeTaskScope({
+        userId,
+        assignedOnly: false,
+        managed: false,
+        hub: { mode: "all", unitIds: [], entryColumn: "beratung" },
+        readsIntake: false,
+      }),
+    ).toBeNull();
+  });
+
+  // Pegasus fork (PEGA-61): without an own entry column, a member may follow
+  // each card's entry column (its campaign's Paket).
+  it("follows each card's entry column for a member without an own one", () => {
+    expect(
+      composeTaskScope({
+        userId,
+        assignedOnly: false,
+        managed: true,
+        hub: { mode: "all", unitIds: [], entryFromCard: true },
+        readsIntake: true,
+      }),
+    ).toEqual({
+      userId,
+      assignedOnly: false,
+      unitIds: null,
+      hidesRestrictedColumns: false,
+      entryColumnSlug: null,
+      entryFromCard: true,
+    });
+  });
+
+  it("lets the member's own entry column win over the card's", () => {
+    expect(
+      composeTaskScope({
+        userId,
+        assignedOnly: false,
+        managed: true,
+        hub: {
+          mode: "all",
+          unitIds: [],
+          entryColumn: "beratung",
+          entryFromCard: true,
+        },
+        readsIntake: true,
+      }),
+    ).toEqual({
+      userId,
+      assignedOnly: false,
+      unitIds: null,
+      hidesRestrictedColumns: false,
+      entryColumnSlug: "beratung",
+      entryFromCard: false,
+    });
+  });
+
+  it("ignores following the card in a workspace the Hub does not manage", () => {
+    expect(
+      composeTaskScope({
+        userId,
+        assignedOnly: false,
+        managed: false,
+        hub: { mode: "all", unitIds: [], entryFromCard: true },
         readsIntake: false,
       }),
     ).toBeNull();

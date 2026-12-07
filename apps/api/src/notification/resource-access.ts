@@ -58,6 +58,7 @@ export async function canReceiveResourceNotification(
     resourceId && resourceType === "task" && eventData
       ? statusChangesVisibleCondition(taskScopes, {
           eventData: sql`${JSON.stringify(eventData)}::jsonb`,
+          taskId: taskTable.id,
           projectIds: [taskTable.projectId],
           workspaceId: projectTable.workspaceId,
         })

@@ -13,6 +13,11 @@ import {
   projectTable,
   taskTable,
 } from "../database/schema";
+import { cardEntryHiddenCondition } from "./card-entry-hidden-condition";
+import {
+  aliasedColumn,
+  columnHiddenCondition,
+} from "./column-hidden-condition";
 import type { TaskScope, TaskScopes } from "./task-scope";
 
 // Only builds SQL: no database handle, so modules that import it stay usable
@@ -44,6 +49,24 @@ export function outsideRestrictedColumn(
 }
 
 /**
+ * Pegasus fork (PEGA-172, PEGA-61): the task does not sit in a column the
+ * scope hides (restricted, or before the entry column), nor before its own
+ * entry column. `undefined` when nothing is hidden.
+ */
+function outsideHiddenColumn(
+  scope: TaskScope,
+  task: Pick<TaskColumns, "id" | "projectId" | "status">,
+): SQL | undefined {
+  const column = aliasedColumn("hidden_column");
+  const hidden = or(
+    columnHiddenCondition(scope, column),
+    cardEntryHiddenCondition(scope, column, task.id),
+  );
+  if (!hidden) return undefined;
+  return sql`not exists (select 1 from ${columnTable} as hidden_column where hidden_column.project_id = ${task.projectId} and hidden_column.slug = ${task.status} and ${hidden})`;
+}
+
+/**
  * The single predicate for "this task is visible in the scope". `undefined`
  * for an unrestricted user, so it drops out of `and(...)` at no cost. The
  * columns may be SQL references, for queries over an aliased task table.
@@ -60,7 +83,7 @@ export function taskVisibleCondition(
     scope.unitIds
       ? sql`exists (select 1 from ${pegasusTaskUnitTable} where ${pegasusTaskUnitTable.taskId} = ${task.id} and ${inArray(pegasusTaskUnitTable.unitId, [...scope.unitIds])})`
       : undefined,
-    scope.hidesRestrictedColumns ? outsideRestrictedColumn(task) : undefined,
+    outsideHiddenColumn(scope, task),
   );
 }
 

@@ -123,6 +123,11 @@ async function storedScopes(workspaceId: string) {
     .sort((a, b) => a.email.localeCompare(b.email));
 }
 
+async function storedEntryColumns() {
+  const rows = await db.select().from(schema.pegasusTaskUnitTable);
+  return Object.fromEntries(rows.map((row) => [row.taskId, row.entryColumn]));
+}
+
 async function storedTaskUnits() {
   const rows = await db.select().from(schema.pegasusTaskUnitTable);
   return Object.fromEntries(rows.map((row) => [row.taskId, row.unitId]));
@@ -248,6 +253,141 @@ describe("pegasus visibility API", () => {
         { email: "leser@wwk.de", permissions: [] },
       ]);
     });
+
+    // Pegasus fork (PEGA-172): the first column each user sees.
+    it("stores and returns the entry column, null when omitted or null", async () => {
+      const f = await fixture();
+      const app = as(f.hub);
+
+      const response = await put(app, `/workspace/${f.workspace.id}/users`, {
+        users: [
+          {
+            email: "fk-bd@wwk.de",
+            mode: "all",
+            unitIds: [],
+            permissions: [],
+            entryColumn: " beratung ",
+          },
+          {
+            email: "leer@wwk.de",
+            mode: "all",
+            unitIds: [],
+            permissions: [],
+            entryColumn: null,
+          },
+          { email: "alt@wwk.de", mode: "all", unitIds: [], permissions: [] },
+        ],
+      });
+      expect(response.status).toBe(200);
+
+      const read = await app.request(
+        `/api/pegasus-visibility/workspace/${f.workspace.id}/users`,
+      );
+      const body = (await read.json()) as {
+        users: Array<{ email: string; entryColumn: unknown }>;
+      };
+      expect(
+        body.users.map(({ email, entryColumn }) => ({ email, entryColumn })),
+      ).toEqual([
+        { email: "alt@wwk.de", entryColumn: null },
+        { email: "fk-bd@wwk.de", entryColumn: "beratung" },
+        { email: "leer@wwk.de", entryColumn: null },
+      ]);
+    });
+
+    // Pegasus fork (PEGA-61): a user without an own entry column may follow
+    // each card's entry column.
+    it("stores and returns entryFromCard, false when omitted", async () => {
+      const f = await fixture();
+      const app = as(f.hub);
+
+      const response = await put(app, `/workspace/${f.workspace.id}/users`, {
+        users: [
+          {
+            email: "fk-bd@wwk.de",
+            mode: "all",
+            unitIds: [],
+            permissions: [],
+            entryFromCard: true,
+          },
+          {
+            email: "nein@wwk.de",
+            mode: "all",
+            unitIds: [],
+            permissions: [],
+            entryFromCard: false,
+          },
+          { email: "alt@wwk.de", mode: "all", unitIds: [], permissions: [] },
+        ],
+      });
+      expect(response.status).toBe(200);
+
+      const read = await app.request(
+        `/api/pegasus-visibility/workspace/${f.workspace.id}/users`,
+      );
+      const body = (await read.json()) as {
+        users: Array<{ email: string; entryFromCard: unknown }>;
+      };
+      expect(
+        body.users.map(({ email, entryFromCard }) => ({
+          email,
+          entryFromCard,
+        })),
+      ).toEqual([
+        { email: "alt@wwk.de", entryFromCard: false },
+        { email: "fk-bd@wwk.de", entryFromCard: true },
+        { email: "nein@wwk.de", entryFromCard: false },
+      ]);
+    });
+
+    it.each([null, "ja"])("rejects entryFromCard %j", async (entryFromCard) => {
+      const f = await fixture();
+
+      const response = await put(
+        as(f.hub),
+        `/workspace/${f.workspace.id}/users`,
+        {
+          users: [
+            {
+              email: "fk-bd@wwk.de",
+              mode: "all",
+              unitIds: [],
+              permissions: [],
+              entryFromCard,
+            },
+          ],
+        },
+      );
+
+      expect(response.status).toBe(400);
+      expect(await storedScopes(f.workspace.id)).toEqual([]);
+    });
+
+    it.each(["", "   ", "x".repeat(201)])(
+      "rejects the entry column %j",
+      async (entryColumn) => {
+        const f = await fixture();
+
+        const response = await put(
+          as(f.hub),
+          `/workspace/${f.workspace.id}/users`,
+          {
+            users: [
+              {
+                email: "fk-bd@wwk.de",
+                mode: "all",
+                unitIds: [],
+                permissions: [],
+                entryColumn,
+              },
+            ],
+          },
+        );
+
+        expect(response.status).toBe(400);
+        expect(await storedScopes(f.workspace.id)).toEqual([]);
+      },
+    );
 
     it("rejects a snapshot without permissions and keeps the stored one", async () => {
       const f = await fixture();
@@ -424,7 +564,11 @@ describe("pegasus visibility API", () => {
 
       const set = await put(app, `/task/${f.first.id}/unit`, { unitId: "U3" });
       expect(set.status).toBe(200);
-      expect(await set.json()).toEqual({ taskId: f.first.id, unitId: "U3" });
+      expect(await set.json()).toEqual({
+        taskId: f.first.id,
+        unitId: "U3",
+        entryColumn: null,
+      });
 
       await put(app, `/task/${f.first.id}/unit`, { unitId: "U4" });
       expect(await storedTaskUnits()).toEqual({ [f.first.id]: "U4" });
@@ -436,8 +580,115 @@ describe("pegasus visibility API", () => {
       expect(await removed.json()).toEqual({
         taskId: f.first.id,
         unitId: null,
+        entryColumn: null,
       });
       expect(await storedTaskUnits()).toEqual({});
+    });
+
+    // Pegasus fork (PEGA-61): the first column in which the card is shown to
+    // users who follow it (its campaign's Paket).
+    it("stores a task's entry column with its unit, null when omitted or null", async () => {
+      const f = await fixture();
+      const app = as(f.hub);
+
+      const set = await put(app, `/task/${f.first.id}/unit`, {
+        unitId: "U3",
+        entryColumn: " in-kontakt ",
+      });
+      expect(set.status).toBe(200);
+      expect(await set.json()).toEqual({
+        taskId: f.first.id,
+        unitId: "U3",
+        entryColumn: "in-kontakt",
+      });
+      expect(await storedEntryColumns()).toEqual({
+        [f.first.id]: "in-kontakt",
+      });
+
+      await put(app, `/task/${f.first.id}/unit`, {
+        unitId: "U3",
+        entryColumn: null,
+      });
+      expect(await storedEntryColumns()).toEqual({ [f.first.id]: null });
+
+      await put(app, `/task/${f.first.id}/unit`, {
+        unitId: "U3",
+        entryColumn: "terminiert",
+      });
+      await put(app, `/task/${f.first.id}/unit`, { unitId: "U4" });
+      expect(await storedEntryColumns()).toEqual({ [f.first.id]: null });
+    });
+
+    it("removes the entry column with the unit", async () => {
+      const f = await fixture();
+      const app = as(f.hub);
+      await put(app, `/task/${f.first.id}/unit`, {
+        unitId: "U3",
+        entryColumn: "in-kontakt",
+      });
+
+      const removed = await put(app, `/task/${f.first.id}/unit`, {
+        unitId: null,
+        entryColumn: "in-kontakt",
+      });
+
+      expect(removed.status).toBe(200);
+      expect(await removed.json()).toEqual({
+        taskId: f.first.id,
+        unitId: null,
+        entryColumn: null,
+      });
+      expect(await storedEntryColumns()).toEqual({});
+    });
+
+    it.each(["", "   ", "x".repeat(201)])(
+      "rejects the task entry column %j",
+      async (entryColumn) => {
+        const f = await fixture();
+        const app = as(f.hub);
+
+        const single = await put(app, `/task/${f.first.id}/unit`, {
+          unitId: "U3",
+          entryColumn,
+        });
+        const batch = await put(app, `/workspace/${f.workspace.id}/tasks`, {
+          tasks: [{ taskId: f.first.id, unitId: "U3", entryColumn }],
+        });
+
+        expect(single.status).toBe(400);
+        expect(batch.status).toBe(400);
+        expect(await storedTaskUnits()).toEqual({});
+      },
+    );
+
+    it("stores the entry columns of many tasks, null when omitted or null", async () => {
+      const f = await fixture();
+      const app = as(f.hub);
+      await put(app, `/task/${f.second.id}/unit`, {
+        unitId: "U4",
+        entryColumn: "terminiert",
+      });
+
+      const response = await put(app, `/workspace/${f.workspace.id}/tasks`, {
+        tasks: [
+          { taskId: f.first.id, unitId: "U3", entryColumn: "in-kontakt" },
+          { taskId: f.second.id, unitId: "U4" },
+        ],
+      });
+
+      expect(response.status).toBe(200);
+      expect(await storedEntryColumns()).toEqual({
+        [f.first.id]: "in-kontakt",
+        [f.second.id]: null,
+      });
+
+      await put(app, `/workspace/${f.workspace.id}/tasks`, {
+        tasks: [{ taskId: f.first.id, unitId: "U3", entryColumn: null }],
+      });
+      expect(await storedEntryColumns()).toEqual({
+        [f.first.id]: null,
+        [f.second.id]: null,
+      });
     });
 
     it("answers 404 for an unknown task", async () => {

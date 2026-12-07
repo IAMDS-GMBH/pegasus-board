@@ -831,6 +831,24 @@ subscribeToEvent<{
   await broadcastProjectMembersUpdated(workspaceId, projectIds);
 });
 
+// Pegasus fork (PEGA-172, 18804): a Hub snapshot changed what these members
+// see or may do. Their lists refetch (PROJECT_ACCESS_CHANGED) and every open
+// board of the workspace refetches columns and cards through the scoped
+// endpoints (PROJECT_UPDATED), so the change applies without reload.
+subscribeToEvent<{ workspaceId: string; userIds: string[] }>(
+  "pegasus_scope.updated",
+  async ({ workspaceId, userIds }) => {
+    if (!workspaceId || !userIds?.length) return;
+    const message = { type: "PROJECT_ACCESS_CHANGED", workspaceId };
+    for (const userId of userIds) {
+      deliverToLocalUserConnections(userId, message);
+      await revocationDelivery?.send({ userId, message, origin: INSTANCE_ID });
+    }
+    for (const projectId of await listWorkspaceProjectIds(workspaceId))
+      broadcastToProject(projectId, { type: "PROJECT_UPDATED", projectId });
+  },
+);
+
 subscribeToEvent<{ workspaceId: string; projectIds?: string[] }>(
   "project_members.updated",
   async ({ workspaceId, projectIds }) => {
