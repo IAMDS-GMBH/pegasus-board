@@ -6,6 +6,10 @@ import {
   customFieldValueTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
+import {
+  type CustomFieldValueType,
+  isCustomFieldValueEmpty,
+} from "../../task/validate-task-fields";
 import { assertEveryTaskHasValue } from "../assert-every-task-has-value";
 import { isChoiceType } from "../choice-options";
 import { fillEmptyValues } from "../fill-default-values";
@@ -104,7 +108,13 @@ async function updateCustomField(
     }
 
     if (next.required && !field.required) {
-      if (next.defaultValue === null) {
+      if (
+        next.defaultValue === null ||
+        isCustomFieldValueEmpty(
+          next.defaultValue,
+          next.type as CustomFieldValueType,
+        )
+      ) {
         await assertEveryTaskHasValue(tx, {
           projectId: field.projectId,
           fieldId: id,

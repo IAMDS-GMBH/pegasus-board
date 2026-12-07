@@ -94,6 +94,54 @@ describe("required custom fields without a default", () => {
     });
   });
 
+  it("rejects one whose multiselect default is empty while a task has no value", async () => {
+    const { task, createField } = await setup({ withTask: true });
+
+    const response = await createField({
+      name: "Pakete",
+      type: "multiselect",
+      options: ["A", "B"],
+      required: true,
+      defaultValue: "[]",
+    });
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      code: "CUSTOM_FIELD_REQUIRED_MISSING_VALUES",
+    });
+    const values = await db
+      .select()
+      .from(schema.customFieldValueTable)
+      .where(eq(schema.customFieldValueTable.taskId, task.id));
+    expect(values).toEqual([]);
+  });
+
+  it("rejects making a multiselect required with an empty default while a task has no value", async () => {
+    const { send, createField } = await setup({ withTask: true });
+    const field = (await (
+      await createField({
+        name: "Pakete",
+        type: "multiselect",
+        options: ["A", "B"],
+      })
+    ).json()) as { id: string };
+
+    const response = await send("PUT", `/custom-field/${field.id}`, {
+      required: true,
+      defaultValue: "[]",
+    });
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      code: "CUSTOM_FIELD_REQUIRED_MISSING_VALUES",
+    });
+    const [stored] = await db
+      .select({ required: schema.customFieldDefinitionTable.required })
+      .from(schema.customFieldDefinitionTable)
+      .where(eq(schema.customFieldDefinitionTable.id, field.id));
+    expect(stored.required).toBe(false);
+  });
+
   it("rejects a new card without a value", async () => {
     const { project, send, createField } = await setup();
     await createField({ name: "Nachname", type: "text", required: true });

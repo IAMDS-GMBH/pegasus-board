@@ -6,6 +6,10 @@ import {
   projectTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
+import {
+  type CustomFieldValueType,
+  isCustomFieldValueEmpty,
+} from "../../task/validate-task-fields";
 import { assertMayChangeDefinition } from "../hub-field-guard";
 import type { HubFieldProperties } from "../hub-field-properties";
 import { assertEveryTaskHasValue } from "../assert-every-task-has-value";
@@ -35,7 +39,7 @@ async function createCustomField(
 
   assertMayChangeDefinition(
     userId,
-    { name: name.trim(), hubDefined: false },
+    { name: name.trim(), hubDefined: false, hubManaged: false },
     { hubDefined, hubManaged },
   );
 
@@ -63,7 +67,11 @@ async function createCustomField(
 
   const field = await db.transaction(async (tx) => {
     const hasDefault =
-      storedDefaultValue != null && storedDefaultValue.trim() !== "";
+      storedDefaultValue != null &&
+      !isCustomFieldValueEmpty(
+        storedDefaultValue,
+        type as CustomFieldValueType,
+      );
     if (required && !hasDefault) {
       await assertEveryTaskHasValue(tx, { projectId });
     }
