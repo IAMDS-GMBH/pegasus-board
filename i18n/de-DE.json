@@ -122,7 +122,6 @@
 				"startDate": "Startdatum",
 				"dueDate": "Fälligkeitsdatum",
 				"clearStartDate": "Startdatum entfernen",
-				"clearDueDate": "Fälligkeitsdatum entfernen",
 				"assign": "Zuweisen",
 				"assignUnassigned": "Nicht zugewiesen",
 				"assignUnassignedTitle": "Nicht zugewiesen",
@@ -148,7 +147,11 @@
 					"amber": "Bernstein",
 					"terracotta": "Terrakotta",
 					"rose": "Rosa",
-					"crimson": "Karmesinrot"
+					"crimson": "Karmesinrot",
+					"lagoon": "Lagune",
+					"ocean": "Ozean",
+					"orchid": "Orchidee",
+					"sky": "Himmel"
 				},
 				"statusLoadError": "Die Projektstatus konnten nicht geladen werden."
 			}
@@ -229,7 +232,10 @@
 			"passwordRequired": "Gib dein Passwort ein.",
 			"passwordTooShort": "Verwende mindestens 8 Zeichen.",
 			"disposableEmail": "Verwende eine dauerhafte E-Mail-Adresse. Mit Wegwerfadressen können keine Konten erstellt werden.",
-			"continueWithEmail": "Weiter mit E-Mail"
+			"continueWithEmail": "Weiter mit E-Mail",
+			"captchaChecking": "Kurze Sicherheitsprüfung, bevor es weitergeht.",
+			"captchaFailed": "Die Sicherheitsprüfung wurde nicht geladen, daher ist die Anmeldung pausiert. Prüfe deine Verbindung oder deinen Inhaltsblocker.",
+			"captchaRetry": "Erneut versuchen"
 		},
 		"checkEmail": {
 			"pageTitle": "Prüfe deine E-Mails",
@@ -257,7 +263,8 @@
 			},
 			"invitation": {
 				"description": "Verwende die E-Mail-Adresse, an die die Einladung ging. Danach trittst du dem Workspace direkt bei."
-			}
+			},
+			"verifyEmail": "Bestätige deine Adresse über den Link in der E-Mail und melde dich dann an."
 		},
 		"verifyOtp": {
 			"pageTitle": "Code verifizieren",
@@ -284,7 +291,8 @@
 			"sendFailed": "Bestätigungscode konnte nicht gesendet werden"
 		},
 		"signInForm": {
-			"failedSignIn": "Anmeldung fehlgeschlagen"
+			"failedSignIn": "Anmeldung fehlgeschlagen",
+			"emailNotVerified": "Bestätige zuerst deine E-Mail-Adresse. Wir haben dir einen neuen Link geschickt."
 		},
 		"invitation": {
 			"pageTitleAccept": "Einladung annehmen",
@@ -384,8 +392,6 @@
 				}
 			},
 			"progress": "Schritt {{current}} von {{total}}",
-			"welcome": "Willkommen, {{name}}",
-			"settingUp": "{{name}} wird eingerichtet",
 			"continue": "Weiter",
 			"signedInAs": "Angemeldet als {{email}}",
 			"signOut": "Abmelden",
@@ -401,7 +407,7 @@
 				"title": "Starte dein erstes Projekt",
 				"description": "Wir fügen ein paar Startaufgaben hinzu, damit du dich zurechtfindest. Du kannst sie jederzeit umbenennen oder löschen.",
 				"label": "Projektname",
-				"numbered": "Aufgaben werden nummeriert als"
+				"ticketStart": "Aufgaben-IDs beginnen bei {{ticket}}."
 			},
 			"invite": {
 				"title": "Hol dein Team dazu",
@@ -428,7 +434,6 @@
 				"paymentNote": "Zahlungen werden von Creem abgewickelt."
 			},
 			"ready": {
-				"eyebrow": "Alles bereit",
 				"title": "{{name}} ist bereit",
 				"description": "Das haben wir eingerichtet. Du kannst alles später ändern.",
 				"workspace": "Workspace",
@@ -441,9 +446,6 @@
 				"open": "{{name}} öffnen"
 			},
 			"preview": {
-				"live": "Live-Vorschau von {{name}}",
-				"liveNoName": "Live-Vorschau",
-				"ready": "{{name}} ist bereit",
 				"untitled": "Dein Workspace"
 			}
 		},
@@ -594,7 +596,8 @@
 				"role": "Rolle",
 				"status": "Status",
 				"joined": "Registriert",
-				"actions": "Aktionen"
+				"actions": "Aktionen",
+				"lastActive": "Zuletzt aktiv"
 			},
 			"roles": {
 				"admin": "Administrator",
@@ -608,7 +611,11 @@
 				"open": "Aktionen für {{name}}",
 				"edit": "Bearbeiten",
 				"deactivate": "Deaktivieren",
-				"reactivate": "Reaktivieren"
+				"reactivate": "Reaktivieren",
+				"markEmailVerified": "E-Mail als bestätigt markieren",
+				"sendPasswordReset": "Link zum Zurücksetzen des Passworts senden",
+				"sendVerification": "Bestätigungs-E-Mail erneut senden",
+				"security": "Sitzungen & API-Schlüssel"
 			},
 			"edit": {
 				"title": "Benutzer bearbeiten",
@@ -636,6 +643,18 @@
 					"title": "Dieses Konto endgültig löschen?",
 					"description": "Dadurch werden {{name}}, alle Sitzungen, Mitgliedschaften und zugehörigen Daten endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
 					"action": "Endgültig löschen"
+				},
+				"markEmailVerified": {
+					"action": "Als bestätigt markieren",
+					"title": "Diese E-Mail als bestätigt markieren?"
+				},
+				"sendPasswordReset": {
+					"action": "Link senden",
+					"title": "Link zum Zurücksetzen des Passworts senden?"
+				},
+				"sendVerification": {
+					"action": "E-Mail senden",
+					"title": "Bestätigungs-E-Mail erneut senden?"
 				}
 			},
 			"toast": {
@@ -644,7 +663,76 @@
 				"deactivated": "Benutzer deaktiviert",
 				"reactivated": "Benutzer reaktiviert",
 				"deleted": "Benutzer gelöscht",
-				"actionError": "Benutzerstatus konnte nicht aktualisiert werden"
+				"actionError": "Benutzerstatus konnte nicht aktualisiert werden",
+				"avatarChanged": "Profilbild aktualisiert",
+				"avatarError": "Profilbild konnte nicht aktualisiert werden",
+				"avatarRemoved": "Profilbild entfernt",
+				"createdForSso": "Benutzer für Single Sign-on angelegt.",
+				"createdLinkFailed": "Benutzer angelegt. Die Passwort-E-Mail ist fehlgeschlagen; versuche es erneut mit „Link zum Zurücksetzen des Passworts senden“.",
+				"createdLinkSent": "Benutzer angelegt. Passwort-Link an {{email}} gesendet.",
+				"createdNoSmtp": "Benutzer angelegt. Setze SMTP_HOST, um einen Passwort-Link zu senden.",
+				"createError": "Benutzer konnte nicht angelegt werden",
+				"emailError": "Die E-Mail konnte nicht gesendet werden",
+				"emailVerified": "E-Mail als bestätigt markiert",
+				"passwordResetSent": "Link zum Zurücksetzen des Passworts an {{email}} gesendet",
+				"verificationSent": "Bestätigungs-E-Mail an {{email}} gesendet"
+			},
+			"create": {
+				"creating": "Wird angelegt …",
+				"open": "Benutzer anlegen",
+				"submit": "Benutzer anlegen",
+				"title": "Benutzer anlegen",
+				"nameRequired": "Gib einen Namen ein",
+				"hintNoEmail": "Setze SMTP_HOST, um Passwort-Links zu senden."
+			},
+			"details": {
+				"emailStatus": "E-Mail",
+				"methods": {
+					"password": "Passwort"
+				},
+				"noSignInMethods": "Noch kein Passwort und kein verknüpftes Konto",
+				"notVerified": "Nicht bestätigt",
+				"removeAvatar": "Entfernen",
+				"signInMethods": "Anmeldemethoden",
+				"uploadAvatar": "Hochladen",
+				"verified": "Bestätigt"
+			},
+			"filters": {
+				"anyEmail": "Jede E-Mail",
+				"anyRole": "Jede Rolle",
+				"anyStatus": "Jeder Status",
+				"clear": "Filter zurücksetzen",
+				"email": "E-Mail-Bestätigung",
+				"label": "Benutzer filtern",
+				"role": "Rolle",
+				"status": "Status",
+				"unverified": "E-Mail nicht bestätigt",
+				"verified": "E-Mail bestätigt"
+			},
+			"never": "Nie",
+			"unverified": "Nicht bestätigt",
+			"security": {
+				"apiKeysEmpty": "Keine API-Schlüssel.",
+				"apiKeysLoadError": "API-Schlüssel konnten nicht geladen werden.",
+				"apiKeysTitle": "API-Schlüssel",
+				"disabled": "Deaktiviert",
+				"lastUsed": "Zuletzt genutzt {{time}}",
+				"neverUsed": "Nie genutzt",
+				"revokeAll": "Überall abmelden",
+				"revokeAllConfirmDescription": "Die Person wird sofort überall abgemeldet.",
+				"revokeAllConfirmTitle": "{{name}} überall abmelden?",
+				"revokeAllSelfDescription": "Deine anderen Sitzungen werden sofort abgemeldet.",
+				"revokeKey": "Widerrufen",
+				"revokeKeyConfirmDescription": "Anfragen mit diesem Schlüssel schlagen sofort fehl.",
+				"revokeKeyConfirmTitle": "{{name}} widerrufen?",
+				"revokeKeyLabel": "{{name}} widerrufen",
+				"revokingKey": "Wird widerrufen …",
+				"sessionsEmpty": "Nirgends angemeldet.",
+				"sessionsTitle": "Sitzungen",
+				"title": "Sitzungen & API-Schlüssel: {{name}}",
+				"toastKeyRevoked": "API-Schlüssel widerrufen.",
+				"toastKeyRevokeError": "API-Schlüssel konnte nicht widerrufen werden.",
+				"toastRevokedAll": "Sitzungen abgemeldet."
 			}
 		},
 		"informationPage": {
@@ -828,6 +916,10 @@
 			"board": "Board",
 			"list": "Liste",
 			"gantt": "Gantt",
+			"priorityIcons": "Prioritätssymbole",
+			"priorityIconsDescription": "Wie die Aufgabenpriorität auf Karten, Zeilen und in Menüs aussieht.",
+			"priorityIconsMarks": "Striche",
+			"priorityIconsClassic": "Klassisch",
 			"sidebarDefault": "Seitenleiste geöffnet lassen",
 			"sidebarDefaultDescription": "Mit ausgeklappter Seitenleiste starten.",
 			"displayOptions": "Aufgabendetails",
@@ -840,6 +932,10 @@
 			"projectBackgrounds": "Projekthintergründe",
 			"projectBackgroundsDescription": "Das Hintergrundbild eines Projekts hinter seinem Board anzeigen.",
 			"advancedTitle": "Erweitert"
+		},
+		"managedProfile": {
+			"note": "Von deiner Organisation verwaltet.",
+			"edit": "In {{provider}} bearbeiten"
 		},
 		"developerPage": {
 			"pageTitle": "API-Schlüssel",
@@ -1020,7 +1116,8 @@
 			"statusPaused": "Pausiert",
 			"connect": "Verbinden",
 			"configure": "Konfigurieren",
-			"done": "Fertig"
+			"done": "Fertig",
+			"turnedOffByAdmin": "Von einem Administrator ausgeschaltet"
 		},
 		"projectVisibility": {
 			"pageTitle": "Projektsichtbarkeit",
@@ -1664,6 +1761,8 @@
 			"noDefault": "Kein Standardwert",
 			"optionsLabel": "Optionen",
 			"removeOptionAria": "{{option}} entfernen",
+			"hideOptionAria": "{{option}} für neue Auswahlen ausblenden",
+			"showOptionAria": "{{option}} wieder für neue Auswahlen anbieten",
 			"renameOptionAria": "{{option}} umbenennen",
 			"requiredDescription": "Jede Aufgabe hat immer einen Wert.",
 			"showOnCard": "Auf Karte anzeigen",
@@ -1689,12 +1788,15 @@
 				"tooFewOptions": "Füge weitere Optionen hinzu: Eine Auswahl braucht mindestens eine, eine Mehrfachauswahl mindestens zwei.",
 				"typeLocked": "Der Typ kann nach dem Erstellen eines Felds nicht mehr geändert werden. Nur Auswahl und Mehrfachauswahl sowie Text, E-Mail und Telefon lassen sich ineinander umwandeln.",
 				"optionsNotAllowed": "Nur Auswahl und Mehrfachauswahl haben Optionen.",
-				"optionInUse": "Aufgaben nutzen noch eine Option, die du entfernt hast. Wähle bei diesen Aufgaben zuerst eine andere Option.",
+				"optionInUse": "Aufgaben nutzen noch eine Option, die du entfernt hast. Wähle bei diesen Aufgaben zuerst eine andere Option oder blende sie aus.",
 				"tasksHaveMultipleOptions": "Bei einigen Aufgaben sind mehrere Optionen gewählt. Lass bei diesen Aufgaben zuerst nur eine Option stehen.",
 				"notFound": "Dieses Feld gibt es nicht mehr. Vielleicht hat es jemand gelöscht.",
 				"tasksHaveInvalidValues": "Bei einigen Aufgaben passt der Wert nicht zum neuen Typ. Korrigiere oder leere diese Werte zuerst.",
 				"requiredMissingValues": "Einige Aufgaben haben für dieses Feld keinen Wert. Lege einen Standardwert fest oder fülle diese Aufgaben zuerst aus.",
 				"valueRequired": "Dieses Feld ist Pflicht und kann nicht geleert werden.",
+				"hiddenOptionUnknown": "Ausblenden lassen sich nur Optionen dieses Felds.",
+				"hiddenDefault": "Der Standardwert darf keine ausgeblendete Option sein. Wähle eine sichtbare Option als Standard oder blende die Option wieder ein.",
+				"hiddenOptionSelected": "Diese Option ist ausgeblendet und kann nicht mehr gewählt werden. Wähle eine andere Option.",
 				"hubDefined": "Dieses Feld wird vom Pegasus-Hub verwaltet. Nur der Hub kann es ändern oder löschen.",
 				"hubManaged": "Diesen Wert setzt nur der Pegasus-Hub."
 			},
@@ -1731,7 +1833,14 @@
 			"dialogDescription": "Mindestens 8 Zeichen, anders als das aktuelle Passwort.",
 			"dialogTitle": "Passwort ändern",
 			"passwordHint": "Verwende mindestens 8 Zeichen und ein Passwort, das du sonst nirgends nutzt.",
-			"passwordTitle": "Passwort"
+			"passwordTitle": "Passwort",
+			"sessions": {
+				"revokeOthers": "Andere Sitzungen abmelden",
+				"revokeOthersConfirmDescription": "Deine anderen Sitzungen werden sofort abgemeldet.",
+				"revokeOthersConfirmTitle": "Alle anderen Sitzungen abmelden?",
+				"title": "Aktive Sitzungen",
+				"toastRevokedOthers": "Andere Sitzungen abgemeldet."
+			}
 		},
 		"gitlabIntegration": {
 			"baseUrlLabel": "GitLab-URL",
@@ -2015,7 +2124,22 @@
 					"description": "{{name}} wird alleiniger Eigentümer von {{workspace}}. Alle bisherigen Eigentümer werden zu Administratoren.",
 					"title": "{{name}} zum Eigentümer machen?"
 				},
-				"working": "Wird ausgeführt…"
+				"working": "Wird ausgeführt…",
+				"archive": {
+					"action": "Workspace archivieren",
+					"description": "Mitglieder verlieren den Zugriff, bis der Workspace wiederhergestellt wird.",
+					"title": "{{name}} archivieren?"
+				},
+				"delete": {
+					"action": "Workspace löschen",
+					"description": "Seine Projekte, Aufgaben und Dateien werden endgültig gelöscht.",
+					"title": "{{name}} löschen?",
+					"typeName": "Gib {{name}} zur Bestätigung ein"
+				},
+				"restore": {
+					"action": "Workspace wiederherstellen",
+					"title": "{{name}} wiederherstellen?"
+				}
 			},
 			"directoryTitle": "Alle Workspaces",
 			"emptyDescription": "Versuche einen anderen Namen oder Slug.",
@@ -2057,8 +2181,20 @@
 				"removeError": "Mitglied konnte nicht entfernt werden",
 				"roleError": "Rolle konnte nicht aktualisiert werden",
 				"roleUpdated": "Rolle aktualisiert",
-				"transferError": "Eigentümerschaft konnte nicht übertragen werden"
-			}
+				"transferError": "Eigentümerschaft konnte nicht übertragen werden",
+				"archived": "Workspace archiviert",
+				"archiveError": "Workspace konnte nicht archiviert werden",
+				"deleted": "Workspace gelöscht",
+				"deleteError": "Workspace konnte nicht gelöscht werden",
+				"restored": "Workspace wiederhergestellt",
+				"restoreError": "Workspace konnte nicht wiederhergestellt werden"
+			},
+			"actions": {
+				"archive": "Workspace archivieren",
+				"open": "Aktionen für {{name}}",
+				"restore": "Workspace wiederherstellen"
+			},
+			"archived": "Archiviert"
 		},
 		"workspaceImport": {
 			"back": {
@@ -2401,6 +2537,353 @@
 		},
 		"shared": {
 			"autosave": "Änderungen werden automatisch gespeichert"
+		},
+		"adminAuditLog": {
+			"actions": {
+				"sessionRevoked": "Sitzung beendet",
+				"sessionRevokedAll": "Alle Sitzungen beendet",
+				"userCreated": "Benutzer angelegt",
+				"userDeactivated": "Benutzer deaktiviert",
+				"userDeleted": "Benutzer gelöscht",
+				"userImpersonated": "Als Benutzer angemeldet",
+				"userPasswordSet": "Passwort gesetzt",
+				"userReactivated": "Benutzer reaktiviert",
+				"userRoleChanged": "Instanzrolle geändert",
+				"userUpdated": "Benutzerdaten geändert",
+				"workspaceMemberAdded": "Workspace-Mitglied hinzugefügt",
+				"workspaceMemberRemoved": "Workspace-Mitglied entfernt",
+				"workspaceMemberRoleChanged": "Rolle eines Workspace-Mitglieds geändert",
+				"workspaceOwnerTransferred": "Workspace-Inhaberschaft übertragen",
+				"userAvatarChanged": "Profilbild geändert",
+				"userAvatarRemoved": "Profilbild entfernt",
+				"userEmailVerified": "E-Mail als bestätigt markiert",
+				"userPasswordResetSent": "Link zum Zurücksetzen des Passworts gesendet",
+				"userVerificationSent": "Bestätigungs-E-Mail gesendet",
+				"apiKeyRevoked": "API-Schlüssel widerrufen",
+				"emailTestSent": "Test-E-Mail gesendet",
+				"workspaceArchived": "Workspace archiviert",
+				"workspaceDeleted": "Workspace gelöscht",
+				"workspaceRestored": "Workspace wiederhergestellt",
+				"roleCreated": "Rolle angelegt",
+				"roleDeleted": "Rolle gelöscht",
+				"roleUpdated": "Rolle geändert",
+				"instanceSettingsUpdated": "Instanzeinstellungen geändert",
+				"webhookCreated": "Webhook angelegt",
+				"webhookDeleted": "Webhook gelöscht",
+				"webhookSecretRotated": "Webhook-Secret erneuert",
+				"webhookUpdated": "Webhook geändert"
+			},
+			"categories": {
+				"all": "Alle Aktionen",
+				"session": "Sitzungen",
+				"user": "Benutzer",
+				"workspace": "Workspaces",
+				"apiKey": "API-Schlüssel",
+				"email": "E-Mail",
+				"role": "Rollen",
+				"instance": "Instanzeinstellungen",
+				"webhook": "Webhooks"
+			},
+			"categoryLabel": "Nach Kategorie filtern",
+			"clearFilter": "Alle Aktionen anzeigen",
+			"columns": {
+				"action": "Aktion",
+				"actor": "Administrator",
+				"target": "Ziel",
+				"time": "Zeit und IP"
+			},
+			"deletedActor": "Konto gelöscht",
+			"details": {
+				"change": "{{from}} → {{to}}",
+				"fields": "Geändert: {{fields}}",
+				"memberChange": "{{member}}: {{from}} → {{to}}",
+				"memberWithRole": "{{member}} als {{role}}",
+				"noRole": "Keine Rolle",
+				"reason": "Grund: {{reason}}",
+				"createdWithRole": "Rolle: {{role}}",
+				"sessionCount_one": "{{count}} Sitzung",
+				"sessionCount_other": "{{count}} Sitzungen",
+				"workspaceContents": "{{members}} Mitglieder, {{projects}} Projekte",
+				"permissionsChanged": "{{added}} Berechtigungen hinzugefügt, {{removed}} entfernt"
+			},
+			"directoryTitle": "Protokollierte Aktionen",
+			"emptyTitle": "Keine Aktionen protokolliert",
+			"fields": {
+				"email": "E-Mail",
+				"emailVerified": "E-Mail-Bestätigung",
+				"image": "Profilbild",
+				"name": "Name"
+			},
+			"loadError": "Das Audit-Log konnte nicht geladen werden.",
+			"mobileSummary": "{{actor}} · {{target}} · {{time}}",
+			"next": "Weiter",
+			"pagination": "Seite {{current}} von {{total}}",
+			"previous": "Zurück",
+			"refreshing": "Audit-Log wird aktualisiert",
+			"retry": "Erneut versuchen",
+			"targetTypes": {
+				"user": "Benutzer",
+				"workspace": "Workspace",
+				"role": "Rolle",
+				"instance": "Instanz",
+				"webhook": "Webhook"
+			},
+			"title": "Audit-Log",
+			"unknownActor": "Unbekannt"
+		},
+		"sessions": {
+			"device": "{{browser}} auf {{os}}",
+			"lastActive": "Aktiv {{time}}",
+			"loadError": "Sitzungen konnten nicht geladen werden.",
+			"revoke": "Abmelden",
+			"revokeConfirmDescription": "Die Sitzung wird sofort abgemeldet.",
+			"revokeConfirmTitle": "{{device}} abmelden?",
+			"revokeLabel": "{{device}} abmelden",
+			"revoking": "Wird abgemeldet …",
+			"signedIn": "Angemeldet am {{date}}",
+			"thisDevice": "Dieses Gerät",
+			"toastRevoked": "Sitzung abgemeldet.",
+			"toastRevokeError": "Sitzung konnte nicht abgemeldet werden.",
+			"unknownDevice": "Unbekanntes Gerät"
+		},
+		"adminSystem": {
+			"checkedAt": "Geprüft {{time}}",
+			"email": {
+				"down": "Keine Verbindung zum Mailserver ({{code}})",
+				"notConfigured": "Setze SMTP_HOST und SMTP_FROM, um E-Mails einzuschalten.",
+				"ok": "Mit dem Mailserver verbunden",
+				"send": "Test-E-Mail senden",
+				"sending": "Wird gesendet …",
+				"sendTest": "Test-E-Mail",
+				"smtp": "SMTP",
+				"title": "E-Mail"
+			},
+			"instance": {
+				"api": "API",
+				"apiDescription": "Läuft seit {{uptime}} · Node {{node}}",
+				"database": "Datenbank",
+				"databaseDown": "PostgreSQL nicht erreichbar ({{code}})",
+				"databaseVersion": "PostgreSQL {{version}}",
+				"latency": "{{ms}} ms",
+				"migrations_one": "{{count}} Migration angewendet",
+				"migrations_other": "{{count}} Migrationen angewendet",
+				"realtime": "Live-Updates",
+				"realtimeConnections_one": "{{count}} offene Verbindung auf dieser Instanz",
+				"realtimeConnections_other": "{{count}} offene Verbindungen auf dieser Instanz",
+				"realtimeInMemory": "im Arbeitsspeicher verteilt",
+				"realtimeNotStarted": "WebSockets sind nicht gestartet",
+				"realtimeRedis": "über Redis mit anderen Instanzen geteilt",
+				"realtimeRedisDown": "Redis ist ausgefallen, deshalb bekommen nur Personen auf dieser Instanz Live-Updates",
+				"redis": "Redis",
+				"redisDown": "Redis nicht erreichbar ({{code}})",
+				"redisModes": {
+					"cluster": "Cluster",
+					"sentinel": "Sentinel",
+					"standalone": "Einzelinstanz"
+				},
+				"redisNotConfigured": "Setze REDIS_URL, um Live-Updates über mehrere API-Instanzen zu teilen.",
+				"redisOk": "{{mode}}, erreichbar",
+				"storage": "Dateispeicher",
+				"storageDown": "Bucket nicht erreichbar ({{code}})",
+				"storageIncomplete": "Einige S3-Einstellungen fehlen, deshalb sind Uploads aus.",
+				"storageNotConfigured": "Setze S3_ENDPOINT und S3_BUCKET, um Uploads einzuschalten.",
+				"storageOk": "Bucket erreichbar",
+				"storageWarning": "Der Bucket lässt sich mit diesen Zugangsdaten nicht prüfen ({{code}}).",
+				"title": "Instanz",
+				"version": "Kaneo-Version",
+				"versionUnknown": "Unbekannt"
+			},
+			"integrations": {
+				"available": "Verfügbar",
+				"connectedProjects_one": "In {{count}} Projekt verbunden",
+				"connectedProjects_other": "In {{count}} Projekten verbunden",
+				"connectedUnknown": "Anzahl der Projekte nicht verfügbar",
+				"instanceSetup": {
+					"down": "GitHub-App nicht verfügbar",
+					"not_configured": "GitHub-App nicht eingerichtet",
+					"ok": "GitHub-App eingerichtet",
+					"warning": "Einige Einstellungen der GitHub-App fehlen"
+				},
+				"title": "Integrationen"
+			},
+			"loadError": "Der Systemstatus konnte nicht geladen werden.",
+			"refresh": "Aktualisieren",
+			"refreshing": "Wird geprüft …",
+			"retry": "Erneut versuchen",
+			"setupStatus": {
+				"down": "Ausgefallen",
+				"not_configured": "Nicht eingerichtet",
+				"ok": "Eingerichtet",
+				"warning": "Unvollständig"
+			},
+			"signIn": {
+				"emailOtpSignIn": "Anmeldecodes per E-Mail",
+				"guestAccess": "Gastzugang",
+				"off": "Aus",
+				"on": "An",
+				"passwordRegistration": "Registrierung mit Passwort",
+				"passwordSignIn": "Anmeldung mit E-Mail und Passwort",
+				"registration": "Registrierung",
+				"title": "Anmeldung",
+				"workspaceCreation": "Workspaces anlegen",
+				"customProvider": "OAuth oder OpenID Connect"
+			},
+			"status": {
+				"down": "Ausgefallen",
+				"not_configured": "Nicht eingerichtet",
+				"ok": "In Betrieb",
+				"warning": "Warnung"
+			},
+			"title": "System",
+			"toast": {
+				"testEmailError": "Die Test-E-Mail konnte nicht gesendet werden.",
+				"testEmailSent": "Test-E-Mail an {{to}} gesendet"
+			}
+		},
+		"adminOverview": {
+			"activeUsers": "Aktiv (30 Tage)",
+			"archivedWorkspaces": "Archiviert",
+			"configurationWarnings": "Konfigurationswarnungen",
+			"disabledUsers": "Deaktivierte Benutzer",
+			"loadError": "Die Übersicht konnte nicht geladen werden.",
+			"noActions": "Keine Admin-Aktionen",
+			"noUsers": "Keine Benutzer",
+			"recentActions": "Letzte Admin-Aktionen",
+			"recentUsers": "Neueste Benutzer",
+			"services": "Dienste",
+			"title": "Übersicht",
+			"totalUsers": "Benutzer gesamt",
+			"viewAuditLog": "Audit-Log anzeigen",
+			"viewSystem": "System anzeigen",
+			"viewUsers": "Benutzer anzeigen",
+			"warnings": {
+				"noSecondAdmin": "Nur ein Administrator hat Zugriff. Lege in der Benutzerverwaltung einen zweiten Admin fest.",
+				"redisUnreachable": "Redis ist nicht verfügbar. Prüfe die Verbindung.",
+				"registrationWithoutEmail": "Die Registrierung ist ohne E-Mail offen. Richte SMTP ein oder setze DISABLE_REGISTRATION=true.",
+				"smtpNotConfigured": "E-Mail ist nicht eingerichtet. Setze SMTP_HOST und SMTP_FROM.",
+				"smtpUnreachable": "E-Mail ist nicht verfügbar. Prüfe die SMTP-Einstellungen.",
+				"storageIncomplete": "Der Speicher ist unvollständig eingerichtet. Prüfe die S3-Einstellungen.",
+				"storageUnreachable": "Der Speicher braucht Aufmerksamkeit. Prüfe den S3-Zugriff."
+			},
+			"workspaces": "Workspaces"
+		},
+		"adminRoles": {
+			"actions": "Aktionen für {{name}}",
+			"allPermissions": "Alle Berechtigungen",
+			"builtIn": "Integriert",
+			"create": "Neue Rolle",
+			"deleteTitle": "{{name}} löschen?",
+			"dialog": {
+				"create": "Rolle anlegen",
+				"createTitle": "Neue Rolle",
+				"editTitle": "Rolle bearbeiten",
+				"name": "Name",
+				"nameHint": "2–32 Kleinbuchstaben, Ziffern oder Bindestriche, beginnend mit einem Buchstaben.",
+				"save": "Speichern"
+			},
+			"edit": "Bearbeiten",
+			"groups": {
+				"instance": "Instanz",
+				"users": "Benutzer",
+				"workspaces": "Workspaces"
+			},
+			"listTitle": "Alle Rollen",
+			"loadError": "Rollen konnten nicht geladen werden.",
+			"noPermissions": "Keine Berechtigungen",
+			"permissionCount_one": "{{count}} Berechtigung",
+			"permissionCount_other": "{{count}} Berechtigungen",
+			"permissions": {
+				"auditRead": "Audit-Log anzeigen",
+				"instanceSettings": "Instanzeinstellungen ändern",
+				"systemRead": "Systemstatus anzeigen",
+				"usersApiKeys": "API-Schlüssel anzeigen und widerrufen",
+				"usersCreate": "Benutzer anlegen",
+				"usersCredentials": "E-Mails zum Zurücksetzen des Passworts und zur Bestätigung senden",
+				"usersDelete": "Benutzer löschen",
+				"usersDisable": "Benutzer deaktivieren und reaktivieren",
+				"usersRead": "Benutzer anzeigen",
+				"usersSessions": "Sitzungen anzeigen und beenden",
+				"usersUpdate": "Benutzer und ihre Rollen bearbeiten",
+				"workspacesArchive": "Workspaces archivieren und wiederherstellen",
+				"workspacesDelete": "Workspaces löschen",
+				"workspacesManage": "Workspace-Mitglieder verwalten",
+				"workspacesRead": "Workspaces und Mitglieder anzeigen"
+			},
+			"title": "Rollen",
+			"toast": {
+				"created": "Rolle angelegt",
+				"deleted": "Rolle gelöscht",
+				"error": "Die Rolle konnte nicht gespeichert werden.",
+				"updated": "Rolle geändert"
+			},
+			"userCount_one": "{{count}} Benutzer",
+			"userCount_other": "{{count}} Benutzer",
+			"viewUsers": "Benutzer anzeigen"
+		},
+		"adminSettings": {
+			"defaultRole": "Standardrolle für neue Benutzer",
+			"general": "Allgemein",
+			"instanceName": "Name der Instanz",
+			"instanceUrl": "URL der Instanz",
+			"instanceUrlMissing": "Setze KANEO_CLIENT_URL",
+			"integrations": "Integrationen",
+			"loadError": "Instanzeinstellungen konnten nicht geladen werden.",
+			"lockedByEnv": "Festgelegt durch {{name}}",
+			"passwordRegistrationEnabled": "Registrierung mit E-Mail und Passwort",
+			"registration": "Registrierung",
+			"registrationEnabled": "Offene Registrierung",
+			"requireEmailVerification": "E-Mail-Bestätigung verlangen",
+			"requiresSmtp": "Erfordert SMTP",
+			"signInProviders": "Anmeldeanbieter",
+			"title": "Einstellungen",
+			"toast": {
+				"error": "Einstellungen konnten nicht gespeichert werden",
+				"saved": "Einstellungen gespeichert"
+			},
+			"workspaceCreationRestricted": "Nur Administratoren können Workspaces anlegen",
+			"workspaces": "Workspaces",
+			"save": "Speichern"
+		},
+		"adminWebhooks": {
+			"actions": "Aktionen für {{url}}",
+			"add": "Webhook hinzufügen",
+			"attempts_one": "{{count}} Versuch",
+			"attempts_other": "{{count}} Versuche",
+			"categories": "Ereignisse",
+			"deleteTitle": "Webhook löschen?",
+			"deliveries": "Letzte Zustellungen",
+			"disabled": "Deaktiviert",
+			"edit": "Webhook bearbeiten",
+			"empty": "Keine Webhooks",
+			"enabled": "Aktiv",
+			"errors": {
+				"destination": "Ziel blockiert",
+				"disabled": "Webhook deaktiviert",
+				"http": "HTTP-Fehler",
+				"interrupted": "Zustellung unterbrochen",
+				"network": "Verbindung fehlgeschlagen",
+				"response": "Ungültige Antwort",
+				"signing": "Signieren fehlgeschlagen",
+				"timeout": "Zeitüberschreitung"
+			},
+			"failed": "Fehlgeschlagen",
+			"httpStatus": "HTTP {{status}}",
+			"loadError": "Webhooks konnten nicht geladen werden.",
+			"noDeliveries": "Keine Zustellungen",
+			"pending": "Ausstehend",
+			"rotate": "Secret erneuern",
+			"rotateTitle": "Signatur-Secret erneuern?",
+			"saveError": "Der Webhook konnte nicht gespeichert werden.",
+			"secretTitle": "Signatur-Secret – jetzt speichern",
+			"sendTest": "Test senden",
+			"setup": "Setze NOTIFICATION_SECRET_ENCRYPTION_KEY, um Webhooks anzulegen.",
+			"signingSecret": "Signatur-Secret",
+			"succeeded": "Zugestellt",
+			"testEvent": "Testereignis",
+			"testQueued": "Testereignis eingereiht.",
+			"title": "Webhooks",
+			"url": "URL",
+			"save": "Speichern"
 		}
 	},
 	"navigation": {
@@ -2479,7 +2962,6 @@
 			"selectWorkspace": "Workspace auswählen"
 		},
 		"page": {
-			"projectsTitle": "Projekte",
 			"settingsTitle": "Einstellungen",
 			"backToWorkspace": "Zurück zum Workspace",
 			"settingsWorkspaceTab": "Workspace"
@@ -2798,6 +3280,20 @@
 		"movedFromOtherProject": "hat die Aufgabe aus einem anderen Projekt nach „{{to}}“ verschoben"
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Startdatum",
+			"noDate": "Kein Datum",
+			"condition": "Datumsbedingung",
+			"exact": "Genaues Datum",
+			"range": "Datumsbereich",
+			"before": "Vor",
+			"after": "Nach",
+			"apply": "Datumsfilter anwenden",
+			"exactValue": "Am {{date}}",
+			"beforeValue": "Vor dem {{date}}",
+			"afterValue": "Nach dem {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Aufgaben",
 		"status": {
 			"label": "Status",
@@ -3048,9 +3544,40 @@
 					"amber": "Bernstein",
 					"terracotta": "Terrakotta",
 					"rose": "Rosa",
-					"crimson": "Karmesinrot"
+					"crimson": "Karmesinrot",
+					"lagoon": "Lagune",
+					"ocean": "Ozean",
+					"orchid": "Orchidee",
+					"sky": "Himmel"
 				},
 				"editLabels": "Labels bearbeiten"
+			},
+			"recurrence": {
+				"updateError": "Wiederholung konnte nicht aktualisiert werden",
+				"every": "Alle",
+				"hint": "Wenn diese Aufgabe erledigt ist, wird die nächste erstellt.",
+				"interval": "Intervall",
+				"onDays": "An diesen Tagen",
+				"pattern": {
+					"daily": "Täglich",
+					"monthly": "Monatlich",
+					"periodically": "Periodisch",
+					"weekly": "Wöchentlich",
+					"yearly": "Jährlich"
+				},
+				"repeats": "Wiederholung",
+				"toggle": "Wiederholen",
+				"unit": {
+					"days_one": "Tag",
+					"days_other": "Tage",
+					"label": "Einheit",
+					"months_one": "Monat",
+					"months_other": "Monate",
+					"weeks_one": "Woche",
+					"weeks_other": "Wochen",
+					"years_one": "Jahr",
+					"years_other": "Jahre"
+				}
 			}
 		},
 		"backlog": {
@@ -3111,7 +3638,7 @@
 		},
 		"gantt": {
 			"searchPlaceholder": "Geplante Tickets suchen...",
-			"pageTitle": "{{name}} – Gantt",
+			"pageTitle": "{{name}} / Gantt",
 			"title": "Gantt-Zeitachse",
 			"hideTasks": "Aufgaben ausblenden",
 			"showTasks": "Aufgaben anzeigen",
@@ -3155,7 +3682,11 @@
 		"listView": {
 			"addTask": "Aufgabe hinzufügen",
 			"archiveAllTooltip": "Alle abgeschlossenen Aufgaben archivieren",
-			"noTasks": "Keine Aufgaben"
+			"noTasks": "Keine Aufgaben",
+			"collapseSubtasks": "Teilaufgaben von {{title}} ausblenden",
+			"expandSubtasks": "Teilaufgaben von {{title}} anzeigen",
+			"subtaskLevel": "Teilaufgabe, Ebene {{level}}",
+			"subtasksLoadError": "Teilaufgaben konnten nicht geladen werden, daher werden Aufgaben ohne Hierarchie angezeigt."
 		},
 		"kanban": {
 			"addTask": "Aufgabe hinzufügen",
@@ -3255,7 +3786,7 @@
 			"nextMonth": "Nächster Monat",
 			"noTasks": "Keine geplanten Aufgaben",
 			"noTasksSubtitle": "Füge Aufgaben ein Startdatum, ein Fälligkeitsdatum oder beides hinzu, um sie im Kalender anzuzeigen.",
-			"pageTitle": "{{name}} – Kalender",
+			"pageTitle": "{{name}} / Kalender",
 			"previousMonth": "Vorheriger Monat",
 			"taskAriaLabel": "{{title}}, {{range}}: Aufgabe öffnen",
 			"title": "Kalender",
@@ -3297,7 +3828,22 @@
 		},
 		"board": {
 			"reorderFailed": "Die Reihenfolge konnte nicht gespeichert werden.",
-			"keyboardInstructions": "Drücke die Leertaste für die Vorschau und Enter, um diese Aufgabe zu öffnen. Mit Alt oder Option und den Pfeiltasten verschiebst du sie."
+			"keyboardInstructions": "Drücke die Leertaste für die Vorschau und Enter, um diese Aufgabe zu öffnen. Mit Alt oder Option und den Pfeiltasten verschiebst du sie.",
+			"loadErrorTitle": "Dieses Board wurde nicht geladen",
+			"loadErrorDescription": "Beim Abrufen der Aufgaben ist etwas schiefgelaufen. Prüfe deine Verbindung und versuche es erneut.",
+			"refreshError": "Das Board konnte nicht aktualisiert werden und ist eventuell nicht aktuell.",
+			"tryAgain": "Erneut versuchen"
+		},
+		"recurrence": {
+			"daily_one": "Jeden Tag",
+			"daily_other": "Alle {{count}} Tage",
+			"monthly_one": "Jeden Monat",
+			"monthly_other": "Alle {{count}} Monate",
+			"weekly_one": "Jede Woche",
+			"weekly_other": "Alle {{count}} Wochen",
+			"yearly_one": "Jedes Jahr",
+			"yearly_other": "Alle {{count}} Jahre",
+			"onDays": "{{rule}} am {{days}}"
 		},
 		"toolbar": {
 			"search": "Aufgaben suchen",
@@ -3314,12 +3860,17 @@
 			"showOnRows": "In Zeilen anzeigen",
 			"checklistProgress": "Checklisten-Fortschritt",
 			"projectBackground": "Projekthintergrund",
-			"layout": "Layout"
+			"layout": "Layout",
+			"includeSubtasks": "Unteraufgaben einbeziehen",
+			"useProjectDefault": "Projektstandard verwenden"
 		},
 		"filterBar": {
 			"label": "Aktive Filter",
 			"removeFilter": "Filter {{name}} entfernen",
-			"noMatches": "Keine Aufgaben passen zu deiner Suche oder deinen Filtern."
+			"noMatches": "Keine Aufgaben passen zu deiner Suche oder deinen Filtern.",
+			"customFieldsLoading": "Feldwerte werden geladen. Die Ergebnisse sind noch ohne Feldfilter.",
+			"customFieldsRefreshError": "Feldwerte konnten nicht aktualisiert werden. Die Ergebnisse sind womöglich veraltet.",
+			"customFieldsUnavailable": "Feldwerte konnten nicht geladen werden. Die Ergebnisse sind ohne Feldfilter."
 		},
 		"filterMenu": {
 			"addFilter": "Filter hinzufügen…",
@@ -3356,11 +3907,26 @@
 			"startsOn": "Beginnt {{date}}",
 			"beforeStart": "{{date}} liegt vor dem Startdatum",
 			"afterDue": "{{date}} liegt nach dem Fälligkeitsdatum"
+		},
+		"timeTracking": {
+			"title": "Zeiterfassung",
+			"start": "Timer starten",
+			"stop": "Timer stoppen",
+			"running": "Läuft",
+			"empty": "Noch keine Zeit erfasst.",
+			"unknownUser": "Unbekannt",
+			"startError": "Der Timer konnte nicht gestartet werden.",
+			"stopError": "Der Timer konnte nicht gestoppt werden.",
+			"loadError": "Die Zeiteinträge konnten nicht geladen werden.",
+			"retry": "Erneut versuchen",
+			"durationSeconds": "{{seconds, number}} Sek.",
+			"durationMinutes": "{{minutes, number}} Min.",
+			"durationHoursMinutes": "{{hours, number}} Std. {{minutes, number}} Min."
 		}
 	},
 	"invitations": {
 		"email": {
-			"subject": "{{inviterName}} hat dich eingeladen, {{workspaceName}} auf Kaneo beizutreten",
+			"subject": "{{inviterName}} hat dich eingeladen, {{workspaceName}} auf {{instanceName}} beizutreten",
 			"preview": "Du wurdest zu {{workspaceName}} auf Kaneo eingeladen",
 			"title": "{{workspaceName}} beitreten",
 			"subtitle": "{{inviterName}} ({{inviterEmail}}) hat dich eingeladen, in Kaneo zusammenzuarbeiten.",
@@ -3525,6 +4091,12 @@
 			},
 			"empty": "Dir ist nichts zugewiesen",
 			"loadError": "Deine Aufgaben konnten nicht geladen werden."
+		},
+		"archived": {
+			"description": "Wende dich an einen Administrator, um den Zugriff wiederherzustellen.",
+			"manage": "Workspaces verwalten",
+			"otherWorkspaces": "Zu den Workspaces",
+			"title": "Workspace archiviert"
 		}
 	},
 	"team": {
@@ -3698,13 +4270,14 @@
 		},
 		"hero": {
 			"cloudCta": "Kaneo Cloud ausprobieren",
-			"selfHostCta": "Kaneo selbst hosten",
 			"trialNote": "14 Tage Cloud-Testzeitraum. Keine Kreditkarte erforderlich.",
 			"github": "GitHub",
 			"productHunt": "Product Hunt",
 			"title": "Projektmanagement,",
 			"titleAccent": "das nicht selbst zum Projekt wird.",
-			"description": "Open-Source-Projektmanagement mit Boards, Gantt-Diagrammen und GitHub-Integration. Hoste Kaneo kostenlos selbst, inklusive SSO, oder überlasse das Hosting Kaneo Cloud."
+			"description": "Open-Source-Projektmanagement mit Boards, Gantt-Diagrammen und GitHub-Integration. Hoste Kaneo kostenlos selbst, inklusive SSO, oder überlasse das Hosting Kaneo Cloud.",
+			"pricingCta": "Preise ansehen",
+			"appStore": "App Store"
 		},
 		"navigation": {
 			"product": "Produkt",
@@ -3794,10 +4367,6 @@
 			"eyebrow": "Mach es zu deinem",
 			"title": "Vom Ausprobieren direkt ins Arbeiten.",
 			"description": "Richte deinen Server ein, verbinde deine Tools oder vergleiche Kaneo mit deinem aktuellen Projektmanagement-Tool.",
-			"docker": {
-				"title": "Mit Docker selbst hosten",
-				"description": "Installation, Backups und Updates für eine Umgebung, die du kontrollierst."
-			},
 			"sso": {
 				"title": "Deinen eigenen Identitätsanbieter nutzen",
 				"description": "Richte OIDC-Single-Sign-on in der kostenlosen, selbst gehosteten Version ein."
@@ -3809,6 +4378,10 @@
 			"linear": {
 				"title": "Kaneo und Linear vergleichen",
 				"description": "Vergleiche die Unterschiede bei Hosting, Lizenzierung und Arbeitsablauf."
+			},
+			"startups": {
+				"description": "Was ein Startup von einem Tracker braucht und was Kaneo Cloud kostet, wenn das Team wächst.",
+				"title": "Projektmanagement für Startups"
 			}
 		},
 		"product": {
@@ -3834,6 +4407,11 @@
 				"question": "Können KI-Clients mit Kaneo arbeiten?",
 				"answer": "Ja. Kaneo stellt einen MCP-Server über das Paket @kaneo/mcp und einen HTTP-Endpunkt bereit. Kompatible KI-Clients können Aufgaben mit einem benutzergebundenen API-Schlüssel lesen und aktualisieren. Dabei gelten die Workspace-Berechtigungen.",
 				"link": "MCP-Anleitung lesen"
+			},
+			"mobile": {
+				"answer": "Ja. Kaneo gibt es im App Store für iPhone und iPad, Android folgt bald. Für Kaneo-Cloud-Konten ist die App kostenlos. Die Verbindung zu einem selbst gehosteten Server ist eine einmalige Freischaltung für 9,99 $ pro Person, und wie der Rest von Kaneo ist die App Open Source.",
+				"link": "Im App Store laden",
+				"question": "Gibt es eine mobile App?"
 			}
 		},
 		"comparison": {
@@ -3937,6 +4515,15 @@
 			"signUp": {
 				"name": "Name",
 				"passwordHint": "Mindestens 8 Zeichen"
+			},
+			"unlock": {
+				"buy": "Für {{price}} freischalten",
+				"buyNoPrice": "Freischalten",
+				"message": "Die Anmeldung bei Kaneo Cloud ist immer inklusive. Die Verbindung der App zu einem selbst gehosteten Server ist ein einmaliger Kauf, der die Entwicklung von Kaneo unterstützt.",
+				"nothingToRestore": "Für dieses Store-Konto wurde kein früherer Kauf gefunden.",
+				"restore": "Kauf wiederherstellen",
+				"title": "Eigenen Server verbinden",
+				"unavailable": "Käufe sind gerade nicht möglich. Versuche es später erneut."
 			}
 		},
 		"invitations": {
@@ -4045,7 +4632,6 @@
 				"linkCopied": "Link kopiert",
 				"more": "Mehr",
 				"editTitle": "Titel bearbeiten",
-				"editDescription": "Beschreibung bearbeiten",
 				"addDescription": "Beschreibung hinzufügen…"
 			}
 		},
@@ -4095,23 +4681,22 @@
 			"parentFailed": "Aufgabe erstellt, aber sie konnte nicht mit der übergeordneten Aufgabe verknüpft werden."
 		},
 		"editor": {
-			"description": "Beschreibung",
 			"placeholder": "Beschreibung hinzufügen… Markdown wird unterstützt.",
-			"write": "Schreiben",
-			"preview": "Vorschau",
-			"nothingToPreview": "Nichts für die Vorschau",
 			"bold": "Fett",
 			"italic": "Kursiv",
 			"heading": "Überschrift",
 			"list": "Liste",
 			"code": "Code",
 			"link": "Link",
-			"boldPlaceholder": "fett",
-			"italicPlaceholder": "kursiv",
-			"codePlaceholder": "Code",
-			"linkPlaceholder": "Link",
 			"insertImage": "Bild einfügen",
-			"attachment": "Anhang"
+			"attachment": "Anhang",
+			"applyLink": "Übernehmen",
+			"checklist": "Checkliste",
+			"linkUrl": "URL",
+			"numberedList": "Nummerierte Liste",
+			"quote": "Zitat",
+			"removeLink": "Link entfernen",
+			"hideKeyboard": "Tastatur ausblenden"
 		},
 		"composer": {
 			"reply": "{{name}} antworten…",
@@ -4451,7 +5036,11 @@
 				"amber": "Bernstein",
 				"terracotta": "Terrakotta",
 				"rose": "Rosé",
-				"crimson": "Karmesin"
+				"crimson": "Karmesin",
+				"ocean": "Ozean",
+				"sky": "Himmel",
+				"lagoon": "Lagune",
+				"orchid": "Orchidee"
 			},
 			"role": {
 				"owner": "Eigentümer",
@@ -4517,6 +5106,21 @@
 				"confirmPlaceholder": "Erneut eingeben",
 				"mismatch": "Die Passwörter stimmen nicht überein",
 				"signOutOthers": "Andere Geräte abmelden"
+			},
+			"deleteAccount": {
+				"confirm": "Konto löschen",
+				"confirmLabel": "Gib {{email}} zur Bestätigung ein",
+				"description": "Dein Konto und seine Daten endgültig löschen.",
+				"modalDescription": "Dein Konto wird endgültig gelöscht; das lässt sich nicht rückgängig machen. Workspaces, in denen nur du Mitglied bist, werden mitgelöscht. Anderswo bleiben deine Aufgaben erhalten und haben dann niemanden mehr zugewiesen; deine Kommentare werden entfernt.",
+				"modalTitle": "Dein Konto löschen?",
+				"noPassword": "Dieses Konto hat kein Passwort. Lass das Feld leer.",
+				"password": "Passwort",
+				"passwordHint": "Leer lassen, wenn du dich ohne Passwort anmeldest.",
+				"sectionTitle": "Gefahrenbereich",
+				"sessionTooOld": "Gib zu deiner Sicherheit dein Passwort ein oder melde dich ab und wieder an, bevor du dein Konto löschst.",
+				"success": "Dein Konto wurde gelöscht",
+				"title": "Konto löschen",
+				"wrongPassword": "Das Passwort ist nicht korrekt."
 			}
 		},
 		"notificationSettings": {

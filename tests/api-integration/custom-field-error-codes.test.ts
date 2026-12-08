@@ -29,6 +29,7 @@ async function setup(fieldSeed: FieldSeed, value?: string) {
       ...fieldSeed,
     })
     .returning();
+  let taskId: string | undefined;
   if (value !== undefined) {
     const [task] = await db
       .insert(schema.taskTable)
@@ -40,6 +41,7 @@ async function setup(fieldSeed: FieldSeed, value?: string) {
         columnId: columns.todo.id,
       })
       .returning();
+    taskId = task.id;
     await db
       .insert(schema.customFieldValueTable)
       .values({ taskId: task.id, fieldId: field.id, value });
@@ -60,6 +62,20 @@ async function setup(fieldSeed: FieldSeed, value?: string) {
         ...body,
       }),
     update: (body: object) => send("PUT", `/${field.id}`, body),
+    setValue: (picked: string) =>
+      send("PUT", "/value", { taskId, fieldId: field.id, value: picked }),
+    createTask: (picked: string) =>
+      app.request(`/api/task/${project.id}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          title: "Neuer Lead",
+          description: "",
+          status: "to-do",
+          priority: "no-priority",
+          customFields: [{ fieldId: field.id, value: picked }],
+        }),
+      }),
   };
 }
 
@@ -124,11 +140,50 @@ describe("custom field error codes", () => {
       code: "CUSTOM_FIELD_OPTIONS_NOT_ALLOWED",
       run: (api: Api) => api.update({ options: ["Basis"] }),
     },
+    // Pegasus fork: upstream's hidden options (v2.50.0 sync).
+    {
+      name: "hidden options on a text field",
+      code: "CUSTOM_FIELD_OPTIONS_NOT_ALLOWED",
+      run: (api: Api) => api.update({ hiddenOptions: ["Basis"] }),
+    },
   ])("returns $code for $name", async ({ code, run }) => {
     const res = await run(await setup({ type: "text" }));
 
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ code });
+  });
+
+  it.each([
+    {
+      name: "a hidden option outside the options",
+      code: "CUSTOM_FIELD_HIDDEN_OPTION_UNKNOWN",
+      hiddenOptions: ["Premium"],
+    },
+    {
+      name: "a hidden default",
+      code: "CUSTOM_FIELD_HIDDEN_DEFAULT",
+      hiddenOptions: ["Basis"],
+    },
+  ])("returns $code for $name", async ({ code, hiddenOptions }) => {
+    const api = await setup({ ...dropdown, defaultValue: "Basis" });
+    const res = await api.update({ hiddenOptions });
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ code });
+  });
+
+  it("returns CUSTOM_FIELD_HIDDEN_OPTION_SELECTED for a hidden pick on a task and a new task", async () => {
+    const api = await setup({ ...dropdown, hiddenOptions: ["Plus"] }, "Basis");
+
+    for (const res of [
+      await api.setValue("Plus"),
+      await api.createTask("Plus"),
+    ]) {
+      expect(res.status).toBe(400);
+      expect(await res.json()).toMatchObject({
+        code: "CUSTOM_FIELD_HIDDEN_OPTION_SELECTED",
+      });
+    }
   });
 
   // Pegasus fork (PEGA-123): required no longer needs a default, but every
@@ -151,7 +206,7 @@ describe("custom field error codes", () => {
     expect(await res.json()).toEqual({
       code: "CUSTOM_FIELD_OPTION_IN_USE",
       message:
-        'Can\'t remove "Plus" because tasks still use it. Pick a different option on those tasks first.',
+        'Can\'t remove "Plus" because tasks still use it. Pick a different option on those tasks first, or hide it instead.',
     });
   });
 

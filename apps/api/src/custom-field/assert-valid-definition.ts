@@ -1,3 +1,4 @@
+import { isChoiceType, parseChoiceValue } from "./choice-options";
 import {
   isCustomFieldValueEmpty,
   validateCustomFieldValue,
@@ -11,6 +12,7 @@ type CustomFieldDefinitionInput = {
   type: string;
   defaultValue?: string | null;
   options?: string[] | null;
+  hiddenOptions?: string[];
 };
 
 function invalidDefault(message: string): never {
@@ -64,6 +66,37 @@ function assertValidDefaultForType(
   }
 }
 
+function assertValidHiddenOptions({
+  type,
+  defaultValue,
+  options,
+  hiddenOptions = [],
+}: CustomFieldDefinitionInput) {
+  if (hiddenOptions.length === 0) return;
+  if (!isChoiceType(type)) {
+    fieldError(
+      "CUSTOM_FIELD_OPTIONS_NOT_ALLOWED",
+      "Only dropdown and multiselect fields have options",
+    );
+  }
+
+  const known = new Set((options ?? []).map((option) => option.trim()));
+  if (hiddenOptions.some((option) => !known.has(option))) {
+    fieldError(
+      "CUSTOM_FIELD_HIDDEN_OPTION_UNKNOWN",
+      "Hidden options must be options of this field",
+    );
+  }
+
+  const picked = parseChoiceValue(defaultValue ?? null, type);
+  if (picked.some((option) => hiddenOptions.includes(option))) {
+    fieldError(
+      "CUSTOM_FIELD_HIDDEN_DEFAULT",
+      "The default can't be a hidden option",
+    );
+  }
+}
+
 export function assertValidDefinition(input: CustomFieldDefinitionInput) {
   // Pegasus fork (PEGA-123): `required` no longer needs a default; see
   // assertEveryTaskHasValue.
@@ -104,4 +137,6 @@ export function assertValidDefinition(input: CustomFieldDefinitionInput) {
       if (error) invalidDefault(error);
     }
   }
+
+  assertValidHiddenOptions(input);
 }

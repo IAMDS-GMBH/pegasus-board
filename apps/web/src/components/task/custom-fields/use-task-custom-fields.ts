@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { customFieldValueErrorKey } from "@/components/project/custom-fields/custom-field-error-key";
 import type { CustomFieldDefinition } from "@/components/project/custom-fields/types";
 import useSetCustomFieldValue from "@/hooks/mutations/custom-field/use-set-custom-field-value";
 import useGetCustomFieldValuesByTask from "@/hooks/queries/custom-field/use-get-custom-field-values-by-task";
@@ -65,10 +66,14 @@ export function useTaskCustomFields(taskId: string, projectId: string) {
       });
     } catch (error) {
       setPending(({ [field.id]: _, ...rest }) => rest);
+      // Pegasus fork: coded field errors in the user's language.
+      const errorKey = customFieldValueErrorKey(error);
       toast.error(
-        error instanceof Error
-          ? error.message
-          : t("tasks:customFields.saveError", { field: field.name }),
+        errorKey
+          ? t(errorKey)
+          : error instanceof Error
+            ? error.message
+            : t("tasks:customFields.saveError", { field: field.name }),
       );
     }
   };

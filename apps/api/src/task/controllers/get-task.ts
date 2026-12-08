@@ -1,6 +1,7 @@
 import { boundedTaskRead } from "../bounded-read";
 import { alias } from "drizzle-orm/pg-core";
 import { boardDescription, descriptionDeferred } from "../description-pages";
+import { isSubtask } from "../is-subtask";
 import { getSubtaskCounts } from "../get-subtask-counts";
 import type { TaskScope } from "../../task-scope/task-scope";
 import { taskVisibleCondition } from "../../task-scope/task-visible-condition";
@@ -23,6 +24,7 @@ async function getTask(
   const task = await db
     .select({
       id: taskTable.id,
+      isSubtask,
       title: taskTable.title,
       number: taskTable.number,
       description: board ? boardDescription : taskTable.description,
@@ -36,6 +38,7 @@ async function getTask(
       priority: taskTable.priority,
       startDate: taskTable.startDate,
       dueDate: taskTable.dueDate,
+      recurrence: taskTable.recurrence,
       position: taskTable.position,
       createdAt: taskTable.createdAt,
       userId: taskTable.userId,

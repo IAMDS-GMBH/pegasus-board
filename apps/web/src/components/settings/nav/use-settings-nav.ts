@@ -15,7 +15,7 @@ export function useSettingsNav() {
     workspaceId: workspace?.id ?? "",
   });
   const { data: config } = useGetConfig();
-  const { data: hasAdminAccess } = useAdminAccess();
+  const { permissions: adminPermissions } = useAdminAccess();
   const { canImport } = useCanImport();
   // Pegasus fork (PEGA-80): false while capabilities load, so the integrations
   // section never flashes in for members the Hub governs.
@@ -29,7 +29,7 @@ export function useSettingsNav() {
         workspaceName: workspace?.name,
         billingEnabled: Boolean(config?.billingEnabled),
         canImport,
-        hasAdminAccess: Boolean(hasAdminAccess),
+        adminPermissions,
         notificationSettingsUrl: config?.notificationSettingsUrl ?? null,
         canManageIntegrations,
         projects: projects ?? [],
@@ -39,7 +39,7 @@ export function useSettingsNav() {
       workspace?.name,
       config?.billingEnabled,
       canImport,
-      hasAdminAccess,
+      adminPermissions,
       config?.notificationSettingsUrl,
       canManageIntegrations,
       projects,

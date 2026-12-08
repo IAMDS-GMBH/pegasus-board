@@ -7,13 +7,26 @@ import {
   workspaceTable,
 } from "../../database/schema";
 
+import type { PermissionMap } from "../../utils/role-permissions";
 import { loadTaskScopes } from "../../task-scope/load-task-scopes";
 import { statusChangesVisibleCondition } from "../../task-scope/status-change-visible-condition";
-import { notificationResourceAccess } from "../resource-access";
+import { notificationReadAccess } from "../resource-access";
 import { notificationWorkspaceFilter } from "../workspace-filter";
 
-async function getNotifications(userId: string, workspaceId?: string) {
+async function getNotifications(
+  userId: string,
+  workspaceId?: string,
+  apiKeyPermissions?: PermissionMap | null,
+) {
   const taskScopes = await loadTaskScopes(userId);
+  const access = await notificationReadAccess(
+    userId,
+    notificationTable.resourceId,
+    notificationTable.resourceType,
+    taskScopes,
+    apiKeyPermissions,
+    workspaceId,
+  );
   const rows = await db
     .select({
       notification: notificationTable,
@@ -34,12 +47,7 @@ async function getNotifications(userId: string, workspaceId?: string) {
       and(
         eq(notificationTable.userId, userId),
         notificationWorkspaceFilter(workspaceId),
-        notificationResourceAccess(
-          userId,
-          notificationTable.resourceId,
-          notificationTable.resourceType,
-          taskScopes,
-        ),
+        access,
         // Pegasus fork (PEGA-170): also rows from before the restriction.
         statusChangesVisibleCondition(taskScopes, {
           eventData: notificationTable.eventData,

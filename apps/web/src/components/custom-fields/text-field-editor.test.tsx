@@ -18,6 +18,7 @@ const field = (type: CustomFieldDefinition["type"]): CustomFieldDefinition => ({
   required: false,
   defaultValue: null,
   options: null,
+  hiddenOptions: [],
   position: 0,
   showOnCard: false,
   createdAt: "",

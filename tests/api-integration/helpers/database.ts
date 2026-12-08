@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Client } from "pg";
 import db from "../../../apps/api/src/database";
+import { forgetRenumberedForkMigration } from "../../../apps/api/src/utils/migrate-renumbered-fork-migration";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const migrationsFolder = resolve(currentDir, "../../../apps/api/drizzle");
@@ -65,6 +66,9 @@ export async function ensureTestDatabaseMigrated() {
   if (!migrationPromise) {
     migrationPromise = (async () => {
       await ensureTestDatabaseExists();
+      // Pegasus fork: same step as API startup, so a test database from an
+      // earlier fork state still runs the upstream migrations.
+      await forgetRenumberedForkMigration();
       await migrate(db, {
         migrationsFolder,
       });

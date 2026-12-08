@@ -95,6 +95,7 @@ async function updateCustomField(
         required: next.required,
         defaultValue: next.defaultValue,
         options: next.options,
+        hiddenOptions: next.hiddenOptions,
         showOnCard: next.showOnCard,
         section: next.section,
         hubDefined: next.hubDefined,

@@ -8,6 +8,19 @@ Pfadangaben beziehen sich auf die Repo-Wurzel. Fork-Stellen im Code sind mit „
 |---|---|
 | **Letzter Sync** | 2026-10-19, Upstream `main` @ `cfe528c1` (v2.46.2+141), Merge `cee0714f`, Nacharbeit `eb829b17` |
 | **Vorheriger Sync** | 2026-10-05, Upstream @ `cc8e5812` (v2.32.0+44), Merge `eab0abad` |
+| **Sync in Arbeit** | 2026-12, Upstream-Release `v2.50.0` (379 Commits), Branch `chore/sync-upstream-2026-12`; Fork-Migrationen auf 0074–0083 umnummeriert (siehe unten) |
+
+### Sync 2026-12 auf v2.50.0 — Entscheidungen
+
+- **Migrationen:** Upstream belegt 0064–0073 selbst. Die zehn Fork-Migrationen heißen jetzt `0074_workspace_role_assigned_only` … `0083_custom_field_hub_properties` (gleiche Reihenfolge, Snapshots 0074–0083 auf Upstreams 0073 aufgebaut; `db:generate` meldet keine Änderung). Ihr `when` liegt bewusst nur 1–10 ms über Upstreams 0073 (`1793798733017` … `…026`): Upstream-`main` hat schon 0074–0078 mit `when` ab 2026-12-02, die laufen beim nächsten Sync dann ohne Vergessen-Schritt. Datenbanken auf altem Fork-Stand: `forgetRenumberedForkMigration` löscht beim Start die Zeilen mit den alten Zeitstempeln (Liste `RENUMBERED_FORK_MIGRATION_TIMESTAMPS`), danach laufen Upstreams 0064–0073 und die Fork-Migrationen einmal erneut (idempotent; 0078 hebt dabei nur Schlüssel an, die mit `API_KEY_RATE_LIMIT_MAX=100` angelegt wurden). Geprüft: Datenbank mit `origin/main`-Migrationen → Start-Schritt → Schema identisch mit frisch migrierter Datenbank; zweiter Lauf ändert nichts. Die Integrationstests rufen denselben Schritt (`tests/api-integration/helpers/database.ts`). Lokale Entwicklungsdatenbanken mit Zeilen aus Feature-Branches (andere Zeitstempel) erkennt der Schritt nicht; die neu aufsetzen.
+- **Labels lesen braucht `label:read` (Upstream #2106):** `GET /label/task/{taskId}`, `/label/workspace/{workspaceId}` und `/label/{id}` prüfen seit v2.50.0 die Rolle. Die Rolle `pegasus`, die der Hub anlegt (`BEWERBER_POOL.memberRole`, seit PEGA-143) und die alle Hub-Mitglieder bekommen, hat `label: ["read"]` schon; nichts zu tun. Betroffen wären nur Rollen ohne Label-Rechte, z. B. eine vor PEGA-143 von Hand angelegte `pegasus`-Rolle oder alte eigene Rollen wie die Testrolle „fuehrungskraft“ (sie hat jetzt `label: ["read"]`). Prüfen je Umgebung: `SELECT workspace_id, role FROM workspace_role WHERE permission NOT LIKE '%"label"%';`
+- **Board-Rendering:** Upstream virtualisiert Spalten ab 40 Karten (`column/virtual-card-list.tsx`). Das ersetzt das schrittweise Rendern des Forks; `column/use-progressive-tasks.ts` ist entfallen. Der Fokus-Retry in `focus-task-element.ts` bleibt.
+- **PEGA-89:** `tasksQueryOptions` lädt mit den registrierten Serverfiltern, damit auch `prefetch-board` und andere Beobachter denselben Ausschnitt laden. Die Board-Route liest das Projekt für die Ansicht aus dem Store, weil die Serverfilter aus der Ansicht kommen. Upstreams Feldfilter-Korrektur (#2063) ist durch die Fork-Lösung abgedeckt; `use-get-all-custom-field-values-by-project` bleibt gelöscht.
+- **PEGA-66:** Die Werte des Fälligkeitsfilters liegen jetzt in `lib/task-filters/due-date-filter-values.ts` (mit `overdue`). Upstream verlangt für Datumsfilter auf Karten ohne Datum ein ausdrückliches „Kein Datum“; „Nicht überfällig“ behält Karten ohne Frist trotzdem.
+- **Benachrichtigungen:** Upstreams `notificationReadAccess` (Rechte je Rolle und API-Key) nimmt die `taskScopes` als Pflichtparameter und reicht sie an `notificationResourceAccess` weiter.
+- **Neue Upstream-Routen:** Lesende Routen (Kommentare, Links, Relationen, Zeiten) behalten `requireWorkspacePermission`; der neue Endpunkt `GET /task-relation/project/{projectId}` filtert beide Enden über den Sichtbereich. Schreibende Routen auf Karten (Kommentar bearbeiten/löschen, Link ändern) nutzen `requireLeadPermission(…, "LEAD_EDIT")`, der Export `LEAD_EXPORT` zusätzlich zu Upstreams Kaneo-Rechten.
+- **Better-Auth-Hooks:** Upstream hat `databaseHooks.session.create.before` (OIDC-`sid`); der Fork-Aufruf `joinHubWorkspaces` sitzt jetzt als `after` im selben Block. Ein zweiter `session`-Schlüssel hätte ihn still überschrieben.
+- **WWK-Titel:** Upstreams Instanzname (`useInstanceNameStore`) hat Vorrang; ohne eigenen Namen trägt der Seitentitel den Markennamen.
 
 ---
 
@@ -44,13 +57,13 @@ Pfadangaben beziehen sich auf die Repo-Wurzel. Fork-Stellen im Code sind mit „
 **Zweck:** Führungskräfte sehen nur Bewerber, die ihnen zugewiesen sind ([Review](review/2026-10-zeilenfilter-fuehrungskraft.md)).
 
 **Dateien:**
-- Migration `apps/api/drizzle/0064_workspace_role_assigned_only.sql` (idempotent, `ADD COLUMN IF NOT EXISTS`), Spalte in `apps/api/src/database/schema.ts` (`workspaceRoleTable.assignedOnly`), `apps/api/src/utils/migrate-renumbered-fork-migration.ts`
+- Migration `apps/api/drizzle/0074_workspace_role_assigned_only.sql` (idempotent, `ADD COLUMN IF NOT EXISTS`), Spalte in `apps/api/src/database/schema.ts` (`workspaceRoleTable.assignedOnly`), `apps/api/src/utils/migrate-renumbered-fork-migration.ts`
 - Scope-Logik und Durchsetzung seit PEGA-141 gemeinsam mit der Hub-Sicht in `apps/api/src/task-scope/` (siehe [PEGA-141](#pega-141--sichtbereich-aus-dem-hub)); `utils/assigned-only-scope.ts`, `restrictToUserId` und `denyAssignedOnly` gibt es nicht mehr
 - Better-Auth-Feld `assignedOnly` in `apps/api/src/auth.ts`, `auth-openapi.ts`, `apps/web/src/lib/auth-client.ts`; Rollen-Editor `apps/web/src/routes/.../settings/workspace/roles.tsx`; `packages/permissions`
 - i18n-Schlüssel `view_assigned_only` in allen `i18n/*.json` und `i18n/schema.json`
 
 **Beim Sync beachten:**
-- Fork-Migration immer **hinter** die letzte Upstream-Migration nummerieren (zuletzt 0055 → 0060 → 0064; PEGA-88: 0065; PEGA-123: 0068), Journal und Snapshot von Upstream übernehmen, Snapshot per `pnpm --filter @kaneo/api db:generate` neu erzeugen, SQL durch die idempotente Fassung ersetzen. Prüfen, dass der `when`-Wert älterer Fork-Zeilen kleiner ist als der neuer Upstream-Migrationen; sonst überspringt Drizzle sie (Fall 0055, gelöst durch `forgetRenumberedForkMigration`).
+- Fork-Migration immer **hinter** die letzte Upstream-Migration nummerieren (zuletzt 0055 → 0060 → 0064 → 0074; Sync 2026-12: alle Fork-Migrationen 0064–0073 → 0074–0083), Journal und Snapshots von Upstream übernehmen, Fork-Snapshots darauf aufbauen (`pnpm --filter @kaneo/api db:generate` muss „No schema changes“ melden), SQL idempotent halten. Drizzle führt nur Migrationen aus, deren `when` größer ist als die zuletzt angewendete Zeile: Fork-Migrationen bekommen deshalb ein `when` knapp über Upstreams letzter Migration, und alte Fork-Zeitstempel, die neuer sind als neue Upstream-Migrationen, kommen in `RENUMBERED_FORK_MIGRATION_TIMESTAMPS` (`apps/api/src/utils/migrate-renumbered-fork-migration.ts`; der Test dort stellt sicher, dass keiner davon noch im Journal steht).
 - **Jeden neuen oder geänderten Upstream-Lesepfad für Karten** auf den Zeilenfilter prüfen. Upstream ergänzt bei neuen Abfragen inzwischen `projectAccessCondition(...)`; genau dort fehlt meist auch der Assignee-Filter.
 - Upstream erlaubt mehrere Rollen je Mitglied (`utils/split-roles.ts`, kommagetrennt). Der Scope greift, sobald **eine** Rolle eingeschränkt ist (außer `owner`).
 
@@ -98,7 +111,7 @@ Pfadangaben beziehen sich auf die Repo-Wurzel. Fork-Stellen im Code sind mit „
 **Regel:** Der Administrator schaltet je Feld „Auf Karte anzeigen“ ein (Standard aus, auch für bestehende Felder). Nur diese Felder erscheinen auf Board-Karte, Listen- und Backlog-Zeile. Die bestehende Nutzer-Einstellung „Auf Karten anzeigen“ (`hiddenCardFieldIds`) blendet davon einzelne Felder für sich aus und listet nur noch freigeschaltete Felder. Auf der Board-Karte stehen die Werte als Zeilen „Bezeichnung Wert“ unter dem Titel, alle freigeschalteten Felder, ohne Hover; leere Werte und nicht angehakte Kontrollkästchen entfallen.
 
 **Dateien:**
-- Migration `apps/api/drizzle/0065_custom_field_show_on_card.sql` (idempotent, `ADD COLUMN IF NOT EXISTS`), Spalte `customFieldDefinitionTable.showOnCard` in `apps/api/src/database/schema.ts`
+- Migration `apps/api/drizzle/0075_custom_field_show_on_card.sql` (idempotent, `ADD COLUMN IF NOT EXISTS`), Spalte `customFieldDefinitionTable.showOnCard` in `apps/api/src/database/schema.ts`
 - API: `custom-field/schema.ts` (`showOnCard` in Anlegen/Bearbeiten), `response.ts` (`showOnCard`, `fieldShowOnCard`), `resolve-field-update.ts`, `controllers/{create-custom-field,update-custom-field,get-custom-field-values-by-project,get-custom-field-values-by-task}.ts`, `index.ts`; `apps/docs/openapi.json`
 - Web: `components/custom-fields/card-field-rows.tsx` (neu), `card-fields.ts` (Filter), `kanban-board/task-card/task-card-content.tsx`, `project/custom-fields/{types.ts,custom-field-row.tsx,field-dialog/field-form.ts,field-dialog/field-settings-box.tsx,field-dialog/custom-field-dialog.tsx}`, `project/display/custom-field-toggles.tsx`, `fetchers/custom-field/create-custom-field.ts`, `hooks/queries/custom-field/use-get-custom-field-values-by-project.ts`
 - i18n: `settings.customFields.{showOnCard,showOnCardDescription,onCard}` (en-US, de-DE übersetzt, übrige Locales mit englischem Fallback), `i18n/schema.json` von Hand ergänzt
@@ -185,7 +198,7 @@ Fehler der Feldverwaltung tragen stabile Codes (`ApiError`, englische `message` 
 **Regel:** Seit PEGA-142 gilt der Sichtbereich für jedes Mitglied eines vom Hub verwalteten Workspaces (siehe [PEGA-142](#pega-142--rechte-je-nutzer-aus-dem-hub)), nicht mehr je Rolle. `all` sieht alles, `units` nur Karten mit Einheit in der Menge (ohne Einheit: unsichtbar), `assigned` nur zugewiesene, ohne Stand nichts. „Nur zugewiesene“ schränkt zusätzlich ein (beides muss zulassen). Verdeckt = 404.
 
 **Dateien:**
-- Migration `apps/api/drizzle/0066_pegasus_visibility.sql` (idempotent; die Spalte `workspace_role.hub_scoped` entfernt 0067 wieder), `database/schema.ts` (`pegasusUserScopeTable`, `pegasusUserScopeUnitTable`, `pegasusTaskUnitTable`), `database/index.ts`
+- Migration `apps/api/drizzle/0076_pegasus_visibility.sql` (idempotent; die Spalte `workspace_role.hub_scoped` entfernt 0077 wieder), `database/schema.ts` (`pegasusUserScopeTable`, `pegasusUserScopeUnitTable`, `pegasusTaskUnitTable`), `database/index.ts`
 - Neu: `apps/api/src/task-scope/` (`composeTaskScope`, `loadTaskScopes`, `resolveTaskScope`, `taskVisibleCondition`/`tasksVisibleCondition`, `assertTasksVisible`, `assertAssetTaskVisible`, `denyTaskScoped`), `apps/api/src/pegasus-visibility/` (Push-API, eingehängt in `index.ts` unter `/pegasus-visibility`); gelöscht: `utils/assigned-only-scope.ts`
 - Durchsetzung (Einzeiler bzw. ein Parameter `scope`): `utils/workspace-access-middleware.ts` (Lookup liefert Karten-ID), `task/index.ts`, `task/controllers/{get-tasks,get-task,export-tasks,get-task-by-ticket-id,reorder-tasks}.ts`, `task/{description-pages,get-subtask-counts}.ts`, `search/{index.ts,controllers/global-search.ts}`, `activity/{index.ts,controllers/get-workspace-activities.ts}`, `custom-field/{index.ts,controllers/get-custom-field-values-by-project.ts,controllers/get-custom-field-filter-values.ts}`, `project/{index.ts,controllers/get-projects.ts}`, `label/{index.ts,controllers/{get-labels-by-workspace-id,create-label,assign-label-to-task}.ts}`, `task-relation/{index.ts,controllers/{get,create,delete}-task-relation.ts}`, `notification/resource-access.ts` + `notification/controllers/{get-notifications,set-notification-read,delete-notification,clear-notifications,mark-all-notifications-as-read}.ts`, `notification-preferences/{delivery,resolve-email-task}.ts`, `utils/authorize-asset-access.ts`, `calendar-feed/index.ts`, `integration-sync/index.ts`
 - Rollenfeld `hubScoped` und i18n `…task.view_hub_scoped`: mit PEGA-142 wieder entfernt; `apps/docs/openapi.json`
@@ -209,7 +222,7 @@ Fehler der Feldverwaltung tragen stabile Codes (`ApiError`, englische `message` 
 - Workspaces ohne Push verhalten sich wie Kaneo.
 
 **Dateien:**
-- Migration `apps/api/drizzle/0067_pegasus_permissions.sql` (idempotent: `pegasus_workspace`, `pegasus_user_scope.permissions`, Workspaces mit Ständen aus PEGA-141 als verwaltet eintragen, `DROP COLUMN IF EXISTS workspace_role.hub_scoped`), `database/schema.ts`, `database/index.ts`
+- Migration `apps/api/drizzle/0077_pegasus_permissions.sql` (idempotent: `pegasus_workspace`, `pegasus_user_scope.permissions`, Workspaces mit Ständen aus PEGA-141 als verwaltet eintragen, `DROP COLUMN IF EXISTS workspace_role.hub_scoped`), `database/schema.ts`, `database/index.ts`
 - Neu:
   - `packages/permissions/src/hub-permissions.ts` (`HUB_PERMISSIONS`, `capabilityHubPermission`), neue Capabilities `moveTasks`, `labelTasks`, `exportTasks`, `viewReports` in `capabilities.ts`
   - `apps/api/src/utils/require-hub-permission.ts` (`requireLeadPermission`, `requireHubPermission`, `requireHubPermissionWhen`, `hubAllows`, `hasLeadPermission`), `apps/api/src/utils/read-json-body.ts`
@@ -277,7 +290,7 @@ Fehler der Feldverwaltung tragen stabile Codes (`ApiError`, englische `message` 
 - Board-Skript: `board.json` mit 14 Spalten, `phase`, `isLocked`, `fixedName` (Eingang, Rückgabe an Pegasus) und `retiredColumns`. `planColumns` benennt nur `fixedName`-Spalten zurück, setzt Phase und Sperre nur bei Spalten ohne Phase und entfernt entfallene Spalten, solange sie leer sind.
 
 **Dateien:**
-- Migration `apps/api/drizzle/0069_column_phase_lock.sql` (idempotent), `meta/0069_snapshot.json`, `_journal.json`; `apps/api/src/database/schema.ts` (`columnTable.phase`, `isLocked`)
+- Migration `apps/api/drizzle/0079_column_phase_lock.sql` (idempotent), `meta/0079_snapshot.json`, `_journal.json`; `apps/api/src/database/schema.ts` (`columnTable.phase`, `isLocked`)
 - API Spalten: `column/{schema,response,index}.ts`, `column/controllers/{create,update}-column.ts`
 - API Board: `task/response.ts` (`boardColumnSchema`), `task/controllers/get-tasks.ts` (Mapping)
 - API Sperre: `column-lock/{assert-columns-unlocked,column-change,is-column-lock-exempt}.ts` (neu), `task/controllers/require-column-unlocked.ts` (neu), `task/controllers/move-task.ts` (`resolveDestinationStatus` exportiert), `task/index.ts` (Middleware in acht Routen, 403-Beschreibungen); `apps/docs/openapi.json`
@@ -312,7 +325,7 @@ Fehler der Feldverwaltung tragen stabile Codes (`ApiError`, englische `message` 
 - Board-Skript: 17 Spalten, `isRestricted`, `formerName` („Qualifizierung“ war „Unbearbeitet“, Slug bleibt); `fixedName` entfällt, weil die Vorgabe jetzt bei jedem Lauf Name, Phase, Sperre und Einschränkung setzt (wie der Hub).
 
 **Dateien:**
-- Migration `apps/api/drizzle/0070_column_restricted.sql` (idempotent), `meta/0070_snapshot.json`, `_journal.json`; `database/schema.ts` (`columnTable.isRestricted`)
+- Migration `apps/api/drizzle/0080_column_restricted.sql` (idempotent), `meta/0080_snapshot.json`, `_journal.json`; `database/schema.ts` (`columnTable.isRestricted`)
 - `packages/permissions/src/hub-permissions.ts` (`LEAD_READ_INTAKE`)
 - `task-scope/{task-scope,compose-task-scope,load-task-scopes,task-visible-condition}.ts`, neu: `task-scope/{column-visible-condition,status-change-visible-condition,assert-columns-visible,require-column-visible}.ts`
 - `column/{schema,response,index}.ts`, `column/controllers/{create,update,get}-columns?.ts`, `task/response.ts`, `task/controllers/{get-tasks,get-task,get-assigned-tasks,require-column-unlocked}.ts`, `task/description-pages.ts`, `task/index.ts`, `column-lock/column-change.ts`
@@ -338,7 +351,7 @@ Fehler der Feldverwaltung tragen stabile Codes (`ApiError`, englische `message` 
 - Realtime für Karten wie bei PEGA-170: ein `TASKS_REORDERED`, das eine verborgene Karte nennt, geht als `PROJECT_UPDATED` (`scoped-reorder.ts` nutzt `taskVisibleCondition`); die übrigen Ereignisse tragen nur IDs, ihr Nachladen antwortet 404 und lädt das Board neu.
 
 **Dateien:**
-- Migration `apps/api/drizzle/0071_pegasus_entry_column.sql` (idempotent), `meta/0071_snapshot.json`, `_journal.json`; `database/schema.ts` (`pegasusUserScopeTable.entryColumn`)
+- Migration `apps/api/drizzle/0081_pegasus_entry_column.sql` (idempotent), `meta/0081_snapshot.json`, `_journal.json`; `database/schema.ts` (`pegasusUserScopeTable.entryColumn`)
 - `pegasus-visibility/{schema,controllers/replace-user-scopes,controllers/get-user-scopes}.ts`, neu: `pegasus-visibility/{changed-scope-emails,diff-stored-scopes,announce-scope-changes,warn-unknown-entry-columns}.ts`
 - `task-scope/{task-scope,compose-task-scope,load-task-scopes,column-visible-condition,task-visible-condition,status-change-visible-condition,assert-columns-visible,require-column-visible}.ts`, neu: `task-scope/column-hidden-condition.ts`
 - `task/controllers/get-tasks.ts`, `workflow-rule/controllers/get-workflow-rules.ts`, `ws/index.ts`
@@ -362,7 +375,7 @@ Fehler der Feldverwaltung tragen stabile Codes (`ApiError`, englische `message` 
 - Warnung: `warnUnknownTaskEntryColumns` in `warn-unknown-entry-columns.ts` prüft den Slug im Projekt der Karte, einmal je Slug und Projekt (ohne Karten-ID oder -Titel).
 
 **Dateien:**
-- Migration `apps/api/drizzle/0072_pegasus_card_entry_column.sql` (idempotent), `meta/0072_snapshot.json`, `_journal.json`; `database/schema.ts`
+- Migration `apps/api/drizzle/0082_pegasus_card_entry_column.sql` (idempotent), `meta/0082_snapshot.json`, `_journal.json`; `database/schema.ts`
 - `pegasus-visibility/{schema,index,warn-unknown-entry-columns,changed-scope-emails}.ts`, `pegasus-visibility/controllers/{set-task-unit,set-task-units,get-user-scopes,replace-user-scopes}.ts`
 - `task-scope/{task-scope,compose-task-scope,load-task-scopes,task-visible-condition,status-change-visible-condition}.ts`, neu: `task-scope/{card-entry-hidden-condition,assert-card-entries-kept}.ts`
 - `column-lock/column-change.ts`, `task/controllers/require-column-unlocked.ts`; Aufrufer der Verlaufsregel (siehe oben); `apps/docs/openapi.json`
@@ -444,7 +457,7 @@ Fehler der Feldverwaltung tragen stabile Codes (`ApiError`, englische `message` 
 - Text ist mehrzeilig: Bearbeiten im Textfeld (Enter neue Zeile, Strg/⌘+Enter speichert), Anzeige mit Zeilenumbrüchen in der Detailansicht; Kartenvorschau bleibt einzeilig.
 
 **Dateien:**
-- Migration `apps/api/drizzle/0073_custom_field_hub_properties.sql` (idempotent), `database/schema.ts`
+- Migration `apps/api/drizzle/0083_custom_field_hub_properties.sql` (idempotent), `database/schema.ts`
 - API: `custom-field/{hub-field-guard,hub-field-properties,assert-every-task-has-value}.ts` (neu), `schema.ts`, `response.ts`, `field-error.ts`, `assert-valid-definition.ts`, `resolve-field-update.ts`, `index.ts` (Nutzer-ID an die Controller), `controllers/{create,update,delete}-custom-field.ts`, `controllers/set-custom-field-value.ts`, `controllers/get-custom-field-values-by-{task,project}.ts`; `task/controllers/{create-task,duplicate-task}.ts`; `errors/{api-error,api-error-schema,http-exception-response}.ts` (`fields`); `plugins/{types,registry}.ts`, `plugins/generic-webhook/{config,events,index}.ts`, `integrations/{schema,response}.ts`; `apps/docs/openapi.json`, `apps/docs/core/integrations/outgoing-webhooks.mdx`
 - Web: `components/task/custom-fields/{group-fields-by-section.ts (neu),task-custom-field-rows.tsx}`, `components/custom-fields/{custom-field-date.ts (neu),custom-field-row,custom-field-chip,date-field-editor,text-field-editor}.tsx`, `format-custom-field-value.ts`, `shared/modals/create-task-modal.tsx`, `project/custom-fields/{types.ts,custom-field-row.tsx,custom-field-error-key.ts,field-dialog/{custom-field-dialog.tsx,field-form.ts,field-settings-box.tsx}}`, `project/integrations/generic-webhook/{generic-webhook-events,generic-webhook-form-values}.ts`, `fetchers/generic-webhook-integration/*`
 - Board-Skript: `scripts/board-setup/plan-fields.mjs` lässt Felder mit `hubDefined` aus (keine Änderung, keine Reihenfolge)
@@ -463,7 +476,7 @@ Fehler der Feldverwaltung tragen stabile Codes (`ApiError`, englische `message` 
 1. Branch `chore/sync-upstream-<jahr>-<monat>` von `main`, `git fetch upstream`, `git merge --no-ff upstream/main` (Fork bleibt First Parent).
 2. Konflikte nach Abschnitt 2 auflösen. `pnpm-lock.yaml` per `pnpm install`, `apps/docs/openapi.json` per `pnpm openapi:check:fix` neu erzeugen, nicht von Hand mergen.
 3. Fork-Migration umnummerieren (Abschnitt PEGA-6) und gegen eine Datenbank auf altem Fork-Stand prüfen (`pnpm --filter @kaneo/api db:migrate`).
-4. `pnpm i18n:check` (Fork-Schlüssel in allen Locales), `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:integration`. Bleibt die lokale Testdatenbank auf einem alten Migrationsstand hängen (Fehler „relation … does not exist“), `kaneo_test` verwerfen; die Tests legen sie neu an.
+4. `pnpm i18n:check` (Fork-Schlüssel in allen Locales), `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:integration`. Bleibt die lokale Testdatenbank auf einem alten Migrationsstand hängen (Fehler „relation … does not exist“), `kaneo_test` verwerfen; die Tests legen sie neu an. Alte Fork-Zeilen mit bekannten Zeitstempeln räumt der Test-Setup selbst ab.
 5. Neue Upstream-Lesepfade gegen `taskVisibleCondition` prüfen und Lücken in `task-view-hub-scope.test.ts` bzw. `task-view-assigned-only.test.ts` absichern.
 6. Neue Upstream-Schreibpfade auf Karten gegen `requireLeadPermission` prüfen und in `hub-permissions.test.ts` absichern (PEGA-142); setzen sie den Status, auch gegen die Spaltensperre (`require-column-unlocked.ts`, `column-lock.test.ts`, PEGA-170).
    Neue Integrationsrouten gegen `denyHubGoverned` prüfen und in `hub-integration-guard.test.ts` absichern (PEGA-80).

@@ -8,6 +8,12 @@ import {
   customFieldValueTable,
   taskTable,
 } from "../../database/schema";
+import {
+  findNewHiddenPicks,
+  isChoiceType,
+  readHiddenOptions,
+  readOptions,
+} from "../choice-options";
 import { fieldError } from "../field-error";
 import { assertMaySetValues } from "../hub-field-guard";
 import { toStoredCustomFieldValue } from "../stored-value";
@@ -164,6 +170,11 @@ async function setCustomFieldValue(
     }
   }
 
+  const hidden = readHiddenOptions(
+    field.hiddenOptions,
+    readOptions(field.options),
+  );
+
   const { result, oldValue } = await db.transaction(async (tx) => {
     const [previous] = await tx
       .select({ value: customFieldValueTable.value })
@@ -175,6 +186,22 @@ async function setCustomFieldValue(
         ),
       )
       .for("update");
+
+    if (
+      isChoiceType(field.type) &&
+      hidden.length > 0 &&
+      findNewHiddenPicks(
+        normalizedValue,
+        previous?.value ?? null,
+        field.type,
+        hidden,
+      ).length > 0
+    ) {
+      fieldError(
+        "CUSTOM_FIELD_HIDDEN_OPTION_SELECTED",
+        "Hidden options can't be selected",
+      );
+    }
 
     const [result] = await tx
       .insert(customFieldValueTable)

@@ -62,11 +62,14 @@ const getActivitiesRoute = createRoute({
   summary: "Get task activity",
   description:
     "Get a task's activity feed, newest first: comments alongside system events such as status and assignee changes. Set limit to request a bounded preview; omit it for the full feed.",
-  middleware: [workspaceAccess.fromTaskId()] as const,
+  middleware: [
+    workspaceAccess.fromTaskId(),
+    requireWorkspacePermission({ task: ["read"] }),
+  ] as const,
   request: { params: taskIdParam, query: activitiesQuery },
   responses: {
     200: jsonResponse("List of activities for the task", activityListSchema),
-    403: errorResponse("No access to the project"),
+    403: errorResponse("No access to the project, or missing read permission"),
     404: errorResponse("Task not found"),
   },
 });
@@ -138,8 +141,7 @@ const updateCommentRoute = createRoute({
   description: "Edit a comment. Only the comment's author may do this.",
   middleware: [
     workspaceAccess.fromActivity("activityId"),
-    // Kaneo leaves comment edits to the author check in the controller.
-    requireLeadPermission(null, "LEAD_EDIT"),
+    requireLeadPermission({ task: ["update"] }, "LEAD_EDIT"),
   ] as const,
   request: {
     body: {
@@ -150,7 +152,9 @@ const updateCommentRoute = createRoute({
   responses: {
     200: jsonResponse("The updated comment", activitySchema),
     400: errorResponse("Invalid body"),
-    403: errorResponse("Not the author, or no access to the project"),
+    403: errorResponse(
+      "Not the author, no access to the project, or missing task:update permission",
+    ),
     404: errorResponse("Activity or comment not found"),
   },
 });
@@ -164,8 +168,7 @@ const deleteCommentRoute = createRoute({
   description: "Delete a comment. Only the comment's author may do this.",
   middleware: [
     workspaceAccess.fromActivity("activityId"),
-    // Kaneo leaves comment edits to the author check in the controller.
-    requireLeadPermission(null, "LEAD_EDIT"),
+    requireLeadPermission({ task: ["update"] }, "LEAD_EDIT"),
   ] as const,
   request: {
     body: {
@@ -176,7 +179,9 @@ const deleteCommentRoute = createRoute({
   responses: {
     200: jsonResponse("The deleted comment", activitySchema),
     400: errorResponse("Invalid body"),
-    403: errorResponse("Not the author, or no access to the project"),
+    403: errorResponse(
+      "Not the author, no access to the project, or missing task:update permission",
+    ),
     404: errorResponse("Activity or comment not found"),
   },
 });

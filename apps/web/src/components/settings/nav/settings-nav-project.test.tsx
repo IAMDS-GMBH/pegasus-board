@@ -19,7 +19,7 @@ const [project] = buildSettingsNav({
   t: (key) => key,
   billingEnabled: false,
   canImport: false,
-  hasAdminAccess: false,
+  adminPermissions: [],
   notificationSettingsUrl: null,
   canManageIntegrations: true,
   projects: [{ id: "p1", name: "Kaneo Web" }],

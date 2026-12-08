@@ -189,3 +189,9 @@ export const requireImportAssigneePermission = requireHubPermissionWhen(
     body.tasks.some((task) => namesAssignee(task?.userId)),
   "LEAD_ASSIGN_PROCESSOR",
 );
+export async function requireTaskRecurrencePermission(c: Context, next: Next) {
+  const { recurrence } = await readJsonBody(c);
+  return requireWorkspacePermission({
+    task: recurrence == null ? ["update"] : ["update", "create"],
+  })(c, next);
+}

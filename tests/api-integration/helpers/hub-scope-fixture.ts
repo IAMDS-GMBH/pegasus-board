@@ -22,6 +22,8 @@ export const HUB_ROLE = "fuehrungskraft";
 
 export const HUB_ROLE_PERMISSION = {
   task: ["read", "update"],
+  // Since upstream v2.50.0 reading labels needs label:read on the role.
+  label: ["read"],
   project: ["read"],
   workspace: ["read"],
 };

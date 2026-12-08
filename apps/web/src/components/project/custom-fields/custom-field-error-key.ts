@@ -20,6 +20,12 @@ const keys: Record<string, string> = {
   CUSTOM_FIELD_REQUIRED_MISSING_VALUES:
     "settings:customFields.errors.requiredMissingValues",
   CUSTOM_FIELD_VALUE_REQUIRED: "settings:customFields.errors.valueRequired",
+  // Pegasus fork: upstream's hidden options (v2.50.0 sync).
+  CUSTOM_FIELD_HIDDEN_OPTION_UNKNOWN:
+    "settings:customFields.errors.hiddenOptionUnknown",
+  CUSTOM_FIELD_HIDDEN_DEFAULT: "settings:customFields.errors.hiddenDefault",
+  CUSTOM_FIELD_HIDDEN_OPTION_SELECTED:
+    "settings:customFields.errors.hiddenOptionSelected",
   HUB_DEFINED_FIELD: "settings:customFields.errors.hubDefined",
   HUB_MANAGED_FIELD: "settings:customFields.errors.hubManaged",
   NOT_FOUND: "settings:customFields.errors.notFound",
@@ -27,4 +33,11 @@ const keys: Record<string, string> = {
 
 export function customFieldErrorKey(error: unknown): string | null {
   return (error instanceof HttpError && error.code && keys[error.code]) || null;
+}
+
+// For task views: there a 404 means the task or project, not the field.
+export function customFieldValueErrorKey(error: unknown): string | null {
+  return error instanceof HttpError && error.code === "NOT_FOUND"
+    ? null
+    : customFieldErrorKey(error);
 }
