@@ -9,7 +9,7 @@ import { createWorkspaceMember } from "./helpers/fixtures";
 // governed after the upgrade instead of opening up until the next push.
 const migration = readFileSync(
   new URL(
-    "../../apps/api/drizzle/0067_pegasus_permissions.sql",
+    "../../apps/api/drizzle/0077_pegasus_permissions.sql",
     import.meta.url,
   ),
   "utf8",
@@ -25,7 +25,7 @@ async function managedWorkspaces() {
     .sort();
 }
 
-describe("migration 0067: pegasus permissions", () => {
+describe("migration 0077: pegasus permissions", () => {
   beforeEach(resetTestDatabase);
 
   it("marks workspaces with pushed scopes as managed, once", async () => {

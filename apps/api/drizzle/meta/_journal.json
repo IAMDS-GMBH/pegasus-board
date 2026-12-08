@@ -519,6 +519,76 @@
       "when": 1793798733016,
       "tag": "0073_thick_talisman",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1793798733017,
+      "tag": "0074_workspace_role_assigned_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1793798733018,
+      "tag": "0075_custom_field_show_on_card",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1793798733019,
+      "tag": "0076_pegasus_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1793798733020,
+      "tag": "0077_pegasus_permissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1793798733021,
+      "tag": "0078_api_key_rate_limit_1000",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1793798733022,
+      "tag": "0079_column_phase_lock",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1793798733023,
+      "tag": "0080_column_restricted",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1793798733024,
+      "tag": "0081_pegasus_entry_column",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1793798733025,
+      "tag": "0082_pegasus_card_entry_column",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1793798733026,
+      "tag": "0083_custom_field_hub_properties",
+      "breakpoints": true
     }
   ]
 }

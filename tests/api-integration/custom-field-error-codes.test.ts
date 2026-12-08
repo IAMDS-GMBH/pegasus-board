@@ -151,7 +151,7 @@ describe("custom field error codes", () => {
     expect(await res.json()).toEqual({
       code: "CUSTOM_FIELD_OPTION_IN_USE",
       message:
-        'Can\'t remove "Plus" because tasks still use it. Pick a different option on those tasks first.',
+        'Can\'t remove "Plus" because tasks still use it. Pick a different option on those tasks first, or hide it instead.',
     });
   });
 

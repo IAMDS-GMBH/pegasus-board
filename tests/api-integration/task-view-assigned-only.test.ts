@@ -28,6 +28,8 @@ const ROLE = "fuehrungskraft";
 // create, delete, assign or settings, plus the `assignedOnly` restriction.
 const RESTRICTED_PERMISSION = {
   task: ["read", "update"],
+  // Since upstream v2.50.0 reading labels needs label:read on the role.
+  label: ["read"],
   project: ["read"],
   workspace: ["read"],
 };
