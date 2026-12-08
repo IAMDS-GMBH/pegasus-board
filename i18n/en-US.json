@@ -2052,6 +2052,9 @@
 				"tasksHaveInvalidValues": "Some tasks have a value that doesn't fit the new type. Correct or clear those values first.",
 				"requiredMissingValues": "Some tasks have no value for this field. Set a default or fill in those tasks first.",
 				"valueRequired": "This field is required and can't be emptied.",
+				"hiddenOptionUnknown": "Only options of this field can be hidden.",
+				"hiddenDefault": "The default can't be a hidden option. Choose a visible option as the default or show the option again.",
+				"hiddenOptionSelected": "This option is hidden and can no longer be selected. Choose a different option.",
 				"hubDefined": "The Pegasus Hub manages this field. Only the Hub can change or delete it.",
 				"hubManaged": "Only the Pegasus Hub sets this value."
 			},

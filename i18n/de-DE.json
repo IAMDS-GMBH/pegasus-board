@@ -264,7 +264,7 @@
 			"invitation": {
 				"description": "Verwende die E-Mail-Adresse, an die die Einladung ging. Danach trittst du dem Workspace direkt bei."
 			},
-			"verifyEmail": "Check your email to confirm your address, then sign in."
+			"verifyEmail": "Bestätige deine Adresse über den Link in der E-Mail und melde dich dann an."
 		},
 		"verifyOtp": {
 			"pageTitle": "Code verifizieren",
@@ -292,7 +292,7 @@
 		},
 		"signInForm": {
 			"failedSignIn": "Anmeldung fehlgeschlagen",
-			"emailNotVerified": "Confirm your email address first. We sent you a new link."
+			"emailNotVerified": "Bestätige zuerst deine E-Mail-Adresse. Wir haben dir einen neuen Link geschickt."
 		},
 		"invitation": {
 			"pageTitleAccept": "Einladung annehmen",
@@ -597,7 +597,7 @@
 				"status": "Status",
 				"joined": "Registriert",
 				"actions": "Aktionen",
-				"lastActive": "Last active"
+				"lastActive": "Zuletzt aktiv"
 			},
 			"roles": {
 				"admin": "Administrator",
@@ -612,10 +612,10 @@
 				"edit": "Bearbeiten",
 				"deactivate": "Deaktivieren",
 				"reactivate": "Reaktivieren",
-				"markEmailVerified": "Mark email as verified",
-				"sendPasswordReset": "Send password reset link",
-				"sendVerification": "Resend verification email",
-				"security": "Sessions & API keys"
+				"markEmailVerified": "E-Mail als bestätigt markieren",
+				"sendPasswordReset": "Link zum Zurücksetzen des Passworts senden",
+				"sendVerification": "Bestätigungs-E-Mail erneut senden",
+				"security": "Sitzungen & API-Schlüssel"
 			},
 			"edit": {
 				"title": "Benutzer bearbeiten",
@@ -645,16 +645,16 @@
 					"action": "Endgültig löschen"
 				},
 				"markEmailVerified": {
-					"action": "Mark as verified",
-					"title": "Mark this email as verified?"
+					"action": "Als bestätigt markieren",
+					"title": "Diese E-Mail als bestätigt markieren?"
 				},
 				"sendPasswordReset": {
-					"action": "Send link",
-					"title": "Send a password reset link?"
+					"action": "Link senden",
+					"title": "Link zum Zurücksetzen des Passworts senden?"
 				},
 				"sendVerification": {
-					"action": "Send email",
-					"title": "Resend the verification email?"
+					"action": "E-Mail senden",
+					"title": "Bestätigungs-E-Mail erneut senden?"
 				}
 			},
 			"toast": {
@@ -664,75 +664,75 @@
 				"reactivated": "Benutzer reaktiviert",
 				"deleted": "Benutzer gelöscht",
 				"actionError": "Benutzerstatus konnte nicht aktualisiert werden",
-				"avatarChanged": "Profile picture updated",
-				"avatarError": "Failed to update the profile picture",
-				"avatarRemoved": "Profile picture removed",
-				"createdForSso": "User created for single sign-on.",
-				"createdLinkFailed": "User created. Password email failed; retry “Send password reset link”.",
-				"createdLinkSent": "User created. Password link sent to {{email}}.",
-				"createdNoSmtp": "User created. Set SMTP_HOST to send a password link.",
-				"createError": "Failed to create user",
-				"emailError": "The email could not be sent",
-				"emailVerified": "Email marked as verified",
-				"passwordResetSent": "Password reset link sent to {{email}}",
-				"verificationSent": "Verification email sent to {{email}}"
+				"avatarChanged": "Profilbild aktualisiert",
+				"avatarError": "Profilbild konnte nicht aktualisiert werden",
+				"avatarRemoved": "Profilbild entfernt",
+				"createdForSso": "Benutzer für Single Sign-on angelegt.",
+				"createdLinkFailed": "Benutzer angelegt. Die Passwort-E-Mail ist fehlgeschlagen; versuche es erneut mit „Link zum Zurücksetzen des Passworts senden“.",
+				"createdLinkSent": "Benutzer angelegt. Passwort-Link an {{email}} gesendet.",
+				"createdNoSmtp": "Benutzer angelegt. Setze SMTP_HOST, um einen Passwort-Link zu senden.",
+				"createError": "Benutzer konnte nicht angelegt werden",
+				"emailError": "Die E-Mail konnte nicht gesendet werden",
+				"emailVerified": "E-Mail als bestätigt markiert",
+				"passwordResetSent": "Link zum Zurücksetzen des Passworts an {{email}} gesendet",
+				"verificationSent": "Bestätigungs-E-Mail an {{email}} gesendet"
 			},
 			"create": {
-				"creating": "Creating…",
-				"open": "Create user",
-				"submit": "Create user",
-				"title": "Create user",
-				"nameRequired": "Enter a name",
-				"hintNoEmail": "Set SMTP_HOST to send password links."
+				"creating": "Wird angelegt …",
+				"open": "Benutzer anlegen",
+				"submit": "Benutzer anlegen",
+				"title": "Benutzer anlegen",
+				"nameRequired": "Gib einen Namen ein",
+				"hintNoEmail": "Setze SMTP_HOST, um Passwort-Links zu senden."
 			},
 			"details": {
-				"emailStatus": "Email",
+				"emailStatus": "E-Mail",
 				"methods": {
-					"password": "Password"
+					"password": "Passwort"
 				},
-				"noSignInMethods": "No password or linked account yet",
-				"notVerified": "Not verified",
-				"removeAvatar": "Remove",
-				"signInMethods": "Sign-in methods",
-				"uploadAvatar": "Upload",
-				"verified": "Verified"
+				"noSignInMethods": "Noch kein Passwort und kein verknüpftes Konto",
+				"notVerified": "Nicht bestätigt",
+				"removeAvatar": "Entfernen",
+				"signInMethods": "Anmeldemethoden",
+				"uploadAvatar": "Hochladen",
+				"verified": "Bestätigt"
 			},
 			"filters": {
-				"anyEmail": "Any email",
-				"anyRole": "Any role",
-				"anyStatus": "Any status",
-				"clear": "Clear filters",
-				"email": "Email verification",
-				"label": "Filter users",
-				"role": "Role",
+				"anyEmail": "Jede E-Mail",
+				"anyRole": "Jede Rolle",
+				"anyStatus": "Jeder Status",
+				"clear": "Filter zurücksetzen",
+				"email": "E-Mail-Bestätigung",
+				"label": "Benutzer filtern",
+				"role": "Rolle",
 				"status": "Status",
-				"unverified": "Unverified email",
-				"verified": "Verified email"
+				"unverified": "E-Mail nicht bestätigt",
+				"verified": "E-Mail bestätigt"
 			},
-			"never": "Never",
-			"unverified": "Unverified",
+			"never": "Nie",
+			"unverified": "Nicht bestätigt",
 			"security": {
-				"apiKeysEmpty": "No API keys.",
-				"apiKeysLoadError": "Couldn't load API keys.",
-				"apiKeysTitle": "API keys",
-				"disabled": "Disabled",
-				"lastUsed": "Last used {{time}}",
-				"neverUsed": "Never used",
-				"revokeAll": "Sign out everywhere",
-				"revokeAllConfirmDescription": "They'll be signed out everywhere right away.",
-				"revokeAllConfirmTitle": "Sign {{name}} out everywhere?",
-				"revokeAllSelfDescription": "Your other sessions will be signed out right away.",
-				"revokeKey": "Revoke",
-				"revokeKeyConfirmDescription": "Requests using this key will fail right away.",
-				"revokeKeyConfirmTitle": "Revoke {{name}}?",
-				"revokeKeyLabel": "Revoke {{name}}",
-				"revokingKey": "Revoking...",
-				"sessionsEmpty": "Not signed in anywhere.",
-				"sessionsTitle": "Sessions",
-				"title": "Sessions & API keys: {{name}}",
-				"toastKeyRevoked": "API key revoked.",
-				"toastKeyRevokeError": "Couldn't revoke the API key.",
-				"toastRevokedAll": "Sessions signed out."
+				"apiKeysEmpty": "Keine API-Schlüssel.",
+				"apiKeysLoadError": "API-Schlüssel konnten nicht geladen werden.",
+				"apiKeysTitle": "API-Schlüssel",
+				"disabled": "Deaktiviert",
+				"lastUsed": "Zuletzt genutzt {{time}}",
+				"neverUsed": "Nie genutzt",
+				"revokeAll": "Überall abmelden",
+				"revokeAllConfirmDescription": "Die Person wird sofort überall abgemeldet.",
+				"revokeAllConfirmTitle": "{{name}} überall abmelden?",
+				"revokeAllSelfDescription": "Deine anderen Sitzungen werden sofort abgemeldet.",
+				"revokeKey": "Widerrufen",
+				"revokeKeyConfirmDescription": "Anfragen mit diesem Schlüssel schlagen sofort fehl.",
+				"revokeKeyConfirmTitle": "{{name}} widerrufen?",
+				"revokeKeyLabel": "{{name}} widerrufen",
+				"revokingKey": "Wird widerrufen …",
+				"sessionsEmpty": "Nirgends angemeldet.",
+				"sessionsTitle": "Sitzungen",
+				"title": "Sitzungen & API-Schlüssel: {{name}}",
+				"toastKeyRevoked": "API-Schlüssel widerrufen.",
+				"toastKeyRevokeError": "API-Schlüssel konnte nicht widerrufen werden.",
+				"toastRevokedAll": "Sitzungen abgemeldet."
 			}
 		},
 		"informationPage": {
@@ -1117,7 +1117,7 @@
 			"connect": "Verbinden",
 			"configure": "Konfigurieren",
 			"done": "Fertig",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Von einem Administrator ausgeschaltet"
 		},
 		"projectVisibility": {
 			"pageTitle": "Projektsichtbarkeit",
@@ -1794,6 +1794,9 @@
 				"tasksHaveInvalidValues": "Bei einigen Aufgaben passt der Wert nicht zum neuen Typ. Korrigiere oder leere diese Werte zuerst.",
 				"requiredMissingValues": "Einige Aufgaben haben für dieses Feld keinen Wert. Lege einen Standardwert fest oder fülle diese Aufgaben zuerst aus.",
 				"valueRequired": "Dieses Feld ist Pflicht und kann nicht geleert werden.",
+				"hiddenOptionUnknown": "Ausblenden lassen sich nur Optionen dieses Felds.",
+				"hiddenDefault": "Der Standardwert darf keine ausgeblendete Option sein. Wähle eine sichtbare Option als Standard oder blende die Option wieder ein.",
+				"hiddenOptionSelected": "Diese Option ist ausgeblendet und kann nicht mehr gewählt werden. Wähle eine andere Option.",
 				"hubDefined": "Dieses Feld wird vom Pegasus-Hub verwaltet. Nur der Hub kann es ändern oder löschen.",
 				"hubManaged": "Diesen Wert setzt nur der Pegasus-Hub."
 			},
@@ -1832,11 +1835,11 @@
 			"passwordHint": "Verwende mindestens 8 Zeichen und ein Passwort, das du sonst nirgends nutzt.",
 			"passwordTitle": "Passwort",
 			"sessions": {
-				"revokeOthers": "Sign out other sessions",
-				"revokeOthersConfirmDescription": "Your other sessions will be signed out right away.",
-				"revokeOthersConfirmTitle": "Sign out all other sessions?",
-				"title": "Active sessions",
-				"toastRevokedOthers": "Other sessions signed out."
+				"revokeOthers": "Andere Sitzungen abmelden",
+				"revokeOthersConfirmDescription": "Deine anderen Sitzungen werden sofort abgemeldet.",
+				"revokeOthersConfirmTitle": "Alle anderen Sitzungen abmelden?",
+				"title": "Aktive Sitzungen",
+				"toastRevokedOthers": "Andere Sitzungen abgemeldet."
 			}
 		},
 		"gitlabIntegration": {
@@ -2123,19 +2126,19 @@
 				},
 				"working": "Wird ausgeführt…",
 				"archive": {
-					"action": "Archive workspace",
-					"description": "Members will lose access until it's restored.",
-					"title": "Archive {{name}}?"
+					"action": "Workspace archivieren",
+					"description": "Mitglieder verlieren den Zugriff, bis der Workspace wiederhergestellt wird.",
+					"title": "{{name}} archivieren?"
 				},
 				"delete": {
-					"action": "Delete workspace",
-					"description": "Its projects, tasks, and files will be permanently deleted.",
-					"title": "Delete {{name}}?",
-					"typeName": "Type {{name}} to confirm"
+					"action": "Workspace löschen",
+					"description": "Seine Projekte, Aufgaben und Dateien werden endgültig gelöscht.",
+					"title": "{{name}} löschen?",
+					"typeName": "Gib {{name}} zur Bestätigung ein"
 				},
 				"restore": {
-					"action": "Restore workspace",
-					"title": "Restore {{name}}?"
+					"action": "Workspace wiederherstellen",
+					"title": "{{name}} wiederherstellen?"
 				}
 			},
 			"directoryTitle": "Alle Workspaces",
@@ -2179,19 +2182,19 @@
 				"roleError": "Rolle konnte nicht aktualisiert werden",
 				"roleUpdated": "Rolle aktualisiert",
 				"transferError": "Eigentümerschaft konnte nicht übertragen werden",
-				"archived": "Workspace archived",
-				"archiveError": "Could not archive workspace",
-				"deleted": "Workspace deleted",
-				"deleteError": "Could not delete workspace",
-				"restored": "Workspace restored",
-				"restoreError": "Could not restore workspace"
+				"archived": "Workspace archiviert",
+				"archiveError": "Workspace konnte nicht archiviert werden",
+				"deleted": "Workspace gelöscht",
+				"deleteError": "Workspace konnte nicht gelöscht werden",
+				"restored": "Workspace wiederhergestellt",
+				"restoreError": "Workspace konnte nicht wiederhergestellt werden"
 			},
 			"actions": {
-				"archive": "Archive workspace",
-				"open": "Actions for {{name}}",
-				"restore": "Restore workspace"
+				"archive": "Workspace archivieren",
+				"open": "Aktionen für {{name}}",
+				"restore": "Workspace wiederherstellen"
 			},
-			"archived": "Archived"
+			"archived": "Archiviert"
 		},
 		"workspaceImport": {
 			"back": {
@@ -2537,350 +2540,350 @@
 		},
 		"adminAuditLog": {
 			"actions": {
-				"sessionRevoked": "Revoked a session",
-				"sessionRevokedAll": "Revoked all sessions",
-				"userCreated": "Created user",
-				"userDeactivated": "Deactivated user",
-				"userDeleted": "Deleted user",
-				"userImpersonated": "Signed in as user",
-				"userPasswordSet": "Set user password",
-				"userReactivated": "Reactivated user",
-				"userRoleChanged": "Changed instance role",
-				"userUpdated": "Updated user details",
-				"workspaceMemberAdded": "Added workspace member",
-				"workspaceMemberRemoved": "Removed workspace member",
-				"workspaceMemberRoleChanged": "Changed workspace member role",
-				"workspaceOwnerTransferred": "Transferred workspace ownership",
-				"userAvatarChanged": "Changed profile picture",
-				"userAvatarRemoved": "Removed profile picture",
-				"userEmailVerified": "Marked email as verified",
-				"userPasswordResetSent": "Sent password reset link",
-				"userVerificationSent": "Sent verification email",
-				"apiKeyRevoked": "Revoked an API key",
-				"emailTestSent": "Sent test email",
-				"workspaceArchived": "Archived workspace",
-				"workspaceDeleted": "Deleted workspace",
-				"workspaceRestored": "Restored workspace",
-				"roleCreated": "Role created",
-				"roleDeleted": "Role deleted",
-				"roleUpdated": "Role updated",
-				"instanceSettingsUpdated": "Updated instance settings",
-				"webhookCreated": "Created webhook",
-				"webhookDeleted": "Deleted webhook",
-				"webhookSecretRotated": "Rotated webhook secret",
-				"webhookUpdated": "Updated webhook"
+				"sessionRevoked": "Sitzung beendet",
+				"sessionRevokedAll": "Alle Sitzungen beendet",
+				"userCreated": "Benutzer angelegt",
+				"userDeactivated": "Benutzer deaktiviert",
+				"userDeleted": "Benutzer gelöscht",
+				"userImpersonated": "Als Benutzer angemeldet",
+				"userPasswordSet": "Passwort gesetzt",
+				"userReactivated": "Benutzer reaktiviert",
+				"userRoleChanged": "Instanzrolle geändert",
+				"userUpdated": "Benutzerdaten geändert",
+				"workspaceMemberAdded": "Workspace-Mitglied hinzugefügt",
+				"workspaceMemberRemoved": "Workspace-Mitglied entfernt",
+				"workspaceMemberRoleChanged": "Rolle eines Workspace-Mitglieds geändert",
+				"workspaceOwnerTransferred": "Workspace-Inhaberschaft übertragen",
+				"userAvatarChanged": "Profilbild geändert",
+				"userAvatarRemoved": "Profilbild entfernt",
+				"userEmailVerified": "E-Mail als bestätigt markiert",
+				"userPasswordResetSent": "Link zum Zurücksetzen des Passworts gesendet",
+				"userVerificationSent": "Bestätigungs-E-Mail gesendet",
+				"apiKeyRevoked": "API-Schlüssel widerrufen",
+				"emailTestSent": "Test-E-Mail gesendet",
+				"workspaceArchived": "Workspace archiviert",
+				"workspaceDeleted": "Workspace gelöscht",
+				"workspaceRestored": "Workspace wiederhergestellt",
+				"roleCreated": "Rolle angelegt",
+				"roleDeleted": "Rolle gelöscht",
+				"roleUpdated": "Rolle geändert",
+				"instanceSettingsUpdated": "Instanzeinstellungen geändert",
+				"webhookCreated": "Webhook angelegt",
+				"webhookDeleted": "Webhook gelöscht",
+				"webhookSecretRotated": "Webhook-Secret erneuert",
+				"webhookUpdated": "Webhook geändert"
 			},
 			"categories": {
-				"all": "All actions",
-				"session": "Sessions",
-				"user": "Users",
+				"all": "Alle Aktionen",
+				"session": "Sitzungen",
+				"user": "Benutzer",
 				"workspace": "Workspaces",
-				"apiKey": "API keys",
-				"email": "Email",
-				"role": "Roles",
-				"instance": "Instance settings",
+				"apiKey": "API-Schlüssel",
+				"email": "E-Mail",
+				"role": "Rollen",
+				"instance": "Instanzeinstellungen",
 				"webhook": "Webhooks"
 			},
-			"categoryLabel": "Filter by category",
-			"clearFilter": "Show all actions",
+			"categoryLabel": "Nach Kategorie filtern",
+			"clearFilter": "Alle Aktionen anzeigen",
 			"columns": {
-				"action": "Action",
+				"action": "Aktion",
 				"actor": "Administrator",
-				"target": "Target",
-				"time": "Time and IP"
+				"target": "Ziel",
+				"time": "Zeit und IP"
 			},
-			"deletedActor": "Account deleted",
+			"deletedActor": "Konto gelöscht",
 			"details": {
 				"change": "{{from}} → {{to}}",
-				"fields": "Changed {{fields}}",
+				"fields": "Geändert: {{fields}}",
 				"memberChange": "{{member}}: {{from}} → {{to}}",
-				"memberWithRole": "{{member}} as {{role}}",
-				"noRole": "No role",
-				"reason": "Reason: {{reason}}",
-				"createdWithRole": "Role: {{role}}",
-				"sessionCount_one": "{{count}} session",
-				"sessionCount_other": "{{count}} sessions",
-				"workspaceContents": "{{members}} members, {{projects}} projects",
-				"permissionsChanged": "{{added}} permissions added, {{removed}} removed"
+				"memberWithRole": "{{member}} als {{role}}",
+				"noRole": "Keine Rolle",
+				"reason": "Grund: {{reason}}",
+				"createdWithRole": "Rolle: {{role}}",
+				"sessionCount_one": "{{count}} Sitzung",
+				"sessionCount_other": "{{count}} Sitzungen",
+				"workspaceContents": "{{members}} Mitglieder, {{projects}} Projekte",
+				"permissionsChanged": "{{added}} Berechtigungen hinzugefügt, {{removed}} entfernt"
 			},
-			"directoryTitle": "Recorded actions",
-			"emptyTitle": "No actions recorded",
+			"directoryTitle": "Protokollierte Aktionen",
+			"emptyTitle": "Keine Aktionen protokolliert",
 			"fields": {
-				"email": "email",
-				"emailVerified": "email verification",
-				"image": "avatar",
-				"name": "name"
+				"email": "E-Mail",
+				"emailVerified": "E-Mail-Bestätigung",
+				"image": "Profilbild",
+				"name": "Name"
 			},
-			"loadError": "The audit log could not be loaded.",
+			"loadError": "Das Audit-Log konnte nicht geladen werden.",
 			"mobileSummary": "{{actor}} · {{target}} · {{time}}",
-			"next": "Next",
-			"pagination": "Page {{current}} of {{total}}",
-			"previous": "Previous",
-			"refreshing": "Refreshing audit log",
-			"retry": "Retry",
+			"next": "Weiter",
+			"pagination": "Seite {{current}} von {{total}}",
+			"previous": "Zurück",
+			"refreshing": "Audit-Log wird aktualisiert",
+			"retry": "Erneut versuchen",
 			"targetTypes": {
-				"user": "User",
+				"user": "Benutzer",
 				"workspace": "Workspace",
-				"role": "Role",
-				"instance": "Instance",
+				"role": "Rolle",
+				"instance": "Instanz",
 				"webhook": "Webhook"
 			},
-			"title": "Audit log",
-			"unknownActor": "Unknown"
+			"title": "Audit-Log",
+			"unknownActor": "Unbekannt"
 		},
 		"sessions": {
-			"device": "{{browser}} on {{os}}",
-			"lastActive": "Active {{time}}",
-			"loadError": "Couldn't load sessions.",
-			"revoke": "Sign out",
-			"revokeConfirmDescription": "They'll be signed out right away.",
-			"revokeConfirmTitle": "Sign out {{device}}?",
-			"revokeLabel": "Sign out {{device}}",
-			"revoking": "Signing out...",
-			"signedIn": "Signed in {{date}}",
-			"thisDevice": "This device",
-			"toastRevoked": "Session signed out.",
-			"toastRevokeError": "Couldn't sign out the session.",
-			"unknownDevice": "Unknown device"
+			"device": "{{browser}} auf {{os}}",
+			"lastActive": "Aktiv {{time}}",
+			"loadError": "Sitzungen konnten nicht geladen werden.",
+			"revoke": "Abmelden",
+			"revokeConfirmDescription": "Die Sitzung wird sofort abgemeldet.",
+			"revokeConfirmTitle": "{{device}} abmelden?",
+			"revokeLabel": "{{device}} abmelden",
+			"revoking": "Wird abgemeldet …",
+			"signedIn": "Angemeldet am {{date}}",
+			"thisDevice": "Dieses Gerät",
+			"toastRevoked": "Sitzung abgemeldet.",
+			"toastRevokeError": "Sitzung konnte nicht abgemeldet werden.",
+			"unknownDevice": "Unbekanntes Gerät"
 		},
 		"adminSystem": {
-			"checkedAt": "Checked {{time}}",
+			"checkedAt": "Geprüft {{time}}",
 			"email": {
-				"down": "Can't connect to the mail server ({{code}})",
-				"notConfigured": "Set SMTP_HOST and SMTP_FROM to turn on email.",
-				"ok": "Connected to the mail server",
-				"send": "Send test email",
-				"sending": "Sending…",
-				"sendTest": "Test email",
+				"down": "Keine Verbindung zum Mailserver ({{code}})",
+				"notConfigured": "Setze SMTP_HOST und SMTP_FROM, um E-Mails einzuschalten.",
+				"ok": "Mit dem Mailserver verbunden",
+				"send": "Test-E-Mail senden",
+				"sending": "Wird gesendet …",
+				"sendTest": "Test-E-Mail",
 				"smtp": "SMTP",
-				"title": "Email"
+				"title": "E-Mail"
 			},
 			"instance": {
 				"api": "API",
-				"apiDescription": "Up {{uptime}} · Node {{node}}",
-				"database": "Database",
-				"databaseDown": "Can't reach PostgreSQL ({{code}})",
+				"apiDescription": "Läuft seit {{uptime}} · Node {{node}}",
+				"database": "Datenbank",
+				"databaseDown": "PostgreSQL nicht erreichbar ({{code}})",
 				"databaseVersion": "PostgreSQL {{version}}",
 				"latency": "{{ms}} ms",
-				"migrations_one": "{{count}} migration applied",
-				"migrations_other": "{{count}} migrations applied",
-				"realtime": "Live updates",
-				"realtimeConnections_one": "{{count}} open connection on this instance",
-				"realtimeConnections_other": "{{count}} open connections on this instance",
-				"realtimeInMemory": "delivered in memory",
-				"realtimeNotStarted": "WebSockets haven't started",
-				"realtimeRedis": "shared with other instances through Redis",
-				"realtimeRedisDown": "Redis is down, so only people on this instance get live updates",
+				"migrations_one": "{{count}} Migration angewendet",
+				"migrations_other": "{{count}} Migrationen angewendet",
+				"realtime": "Live-Updates",
+				"realtimeConnections_one": "{{count}} offene Verbindung auf dieser Instanz",
+				"realtimeConnections_other": "{{count}} offene Verbindungen auf dieser Instanz",
+				"realtimeInMemory": "im Arbeitsspeicher verteilt",
+				"realtimeNotStarted": "WebSockets sind nicht gestartet",
+				"realtimeRedis": "über Redis mit anderen Instanzen geteilt",
+				"realtimeRedisDown": "Redis ist ausgefallen, deshalb bekommen nur Personen auf dieser Instanz Live-Updates",
 				"redis": "Redis",
-				"redisDown": "Can't reach Redis ({{code}})",
+				"redisDown": "Redis nicht erreichbar ({{code}})",
 				"redisModes": {
 					"cluster": "Cluster",
 					"sentinel": "Sentinel",
-					"standalone": "Standalone"
+					"standalone": "Einzelinstanz"
 				},
-				"redisNotConfigured": "Set REDIS_URL to share live updates across API instances.",
-				"redisOk": "{{mode}}, reachable",
-				"storage": "File storage",
-				"storageDown": "Can't reach the bucket ({{code}})",
-				"storageIncomplete": "Some S3 settings are missing, so uploads are off.",
-				"storageNotConfigured": "Set S3_ENDPOINT and S3_BUCKET to turn on uploads.",
-				"storageOk": "Bucket reachable",
-				"storageWarning": "Can't check the bucket with these credentials ({{code}}).",
-				"title": "Instance",
-				"version": "Kaneo version",
-				"versionUnknown": "Unknown"
+				"redisNotConfigured": "Setze REDIS_URL, um Live-Updates über mehrere API-Instanzen zu teilen.",
+				"redisOk": "{{mode}}, erreichbar",
+				"storage": "Dateispeicher",
+				"storageDown": "Bucket nicht erreichbar ({{code}})",
+				"storageIncomplete": "Einige S3-Einstellungen fehlen, deshalb sind Uploads aus.",
+				"storageNotConfigured": "Setze S3_ENDPOINT und S3_BUCKET, um Uploads einzuschalten.",
+				"storageOk": "Bucket erreichbar",
+				"storageWarning": "Der Bucket lässt sich mit diesen Zugangsdaten nicht prüfen ({{code}}).",
+				"title": "Instanz",
+				"version": "Kaneo-Version",
+				"versionUnknown": "Unbekannt"
 			},
 			"integrations": {
-				"available": "Available",
-				"connectedProjects_one": "Connected in {{count}} project",
-				"connectedProjects_other": "Connected in {{count}} projects",
-				"connectedUnknown": "Project count unavailable",
+				"available": "Verfügbar",
+				"connectedProjects_one": "In {{count}} Projekt verbunden",
+				"connectedProjects_other": "In {{count}} Projekten verbunden",
+				"connectedUnknown": "Anzahl der Projekte nicht verfügbar",
 				"instanceSetup": {
-					"down": "GitHub App unavailable",
-					"not_configured": "GitHub App not set up",
-					"ok": "GitHub App set up",
-					"warning": "Some GitHub App settings are missing"
+					"down": "GitHub-App nicht verfügbar",
+					"not_configured": "GitHub-App nicht eingerichtet",
+					"ok": "GitHub-App eingerichtet",
+					"warning": "Einige Einstellungen der GitHub-App fehlen"
 				},
-				"title": "Integrations"
+				"title": "Integrationen"
 			},
-			"loadError": "System status could not be loaded.",
-			"refresh": "Refresh",
-			"refreshing": "Checking…",
-			"retry": "Retry",
+			"loadError": "Der Systemstatus konnte nicht geladen werden.",
+			"refresh": "Aktualisieren",
+			"refreshing": "Wird geprüft …",
+			"retry": "Erneut versuchen",
 			"setupStatus": {
-				"down": "Down",
-				"not_configured": "Not configured",
-				"ok": "Configured",
-				"warning": "Incomplete"
+				"down": "Ausgefallen",
+				"not_configured": "Nicht eingerichtet",
+				"ok": "Eingerichtet",
+				"warning": "Unvollständig"
 			},
 			"signIn": {
-				"emailOtpSignIn": "Email sign-in codes",
-				"guestAccess": "Guest access",
-				"off": "Off",
-				"on": "On",
-				"passwordRegistration": "Sign-up with a password",
-				"passwordSignIn": "Email and password sign-in",
-				"registration": "Registration",
-				"title": "Sign-in",
-				"workspaceCreation": "Workspace creation",
-				"customProvider": "OAuth or OpenID Connect"
+				"emailOtpSignIn": "Anmeldecodes per E-Mail",
+				"guestAccess": "Gastzugang",
+				"off": "Aus",
+				"on": "An",
+				"passwordRegistration": "Registrierung mit Passwort",
+				"passwordSignIn": "Anmeldung mit E-Mail und Passwort",
+				"registration": "Registrierung",
+				"title": "Anmeldung",
+				"workspaceCreation": "Workspaces anlegen",
+				"customProvider": "OAuth oder OpenID Connect"
 			},
 			"status": {
-				"down": "Down",
-				"not_configured": "Not configured",
-				"ok": "Operational",
-				"warning": "Warning"
+				"down": "Ausgefallen",
+				"not_configured": "Nicht eingerichtet",
+				"ok": "In Betrieb",
+				"warning": "Warnung"
 			},
 			"title": "System",
 			"toast": {
-				"testEmailError": "The test email could not be sent.",
-				"testEmailSent": "Test email sent to {{to}}"
+				"testEmailError": "Die Test-E-Mail konnte nicht gesendet werden.",
+				"testEmailSent": "Test-E-Mail an {{to}} gesendet"
 			}
 		},
 		"adminOverview": {
-			"activeUsers": "Active (30 days)",
-			"archivedWorkspaces": "Archived",
-			"configurationWarnings": "Configuration warnings",
-			"disabledUsers": "Disabled users",
-			"loadError": "Could not load the overview.",
-			"noActions": "No administrative actions",
-			"noUsers": "No users",
-			"recentActions": "Recent administrative actions",
-			"recentUsers": "Recent users",
-			"services": "Services",
-			"title": "Overview",
-			"totalUsers": "Total users",
-			"viewAuditLog": "View audit log",
-			"viewSystem": "View system",
-			"viewUsers": "View users",
+			"activeUsers": "Aktiv (30 Tage)",
+			"archivedWorkspaces": "Archiviert",
+			"configurationWarnings": "Konfigurationswarnungen",
+			"disabledUsers": "Deaktivierte Benutzer",
+			"loadError": "Die Übersicht konnte nicht geladen werden.",
+			"noActions": "Keine Admin-Aktionen",
+			"noUsers": "Keine Benutzer",
+			"recentActions": "Letzte Admin-Aktionen",
+			"recentUsers": "Neueste Benutzer",
+			"services": "Dienste",
+			"title": "Übersicht",
+			"totalUsers": "Benutzer gesamt",
+			"viewAuditLog": "Audit-Log anzeigen",
+			"viewSystem": "System anzeigen",
+			"viewUsers": "Benutzer anzeigen",
 			"warnings": {
-				"noSecondAdmin": "Only one administrator has access. Assign a second admin in User management.",
-				"redisUnreachable": "Redis is unavailable. Check the connection.",
-				"registrationWithoutEmail": "Registration is open without email. Configure SMTP or set DISABLE_REGISTRATION=true.",
-				"smtpNotConfigured": "Email is not configured. Set SMTP_HOST and SMTP_FROM.",
-				"smtpUnreachable": "Email is unavailable. Check SMTP settings.",
-				"storageIncomplete": "Storage setup is incomplete. Check S3 settings.",
-				"storageUnreachable": "Storage needs attention. Check S3 access."
+				"noSecondAdmin": "Nur ein Administrator hat Zugriff. Lege in der Benutzerverwaltung einen zweiten Admin fest.",
+				"redisUnreachable": "Redis ist nicht verfügbar. Prüfe die Verbindung.",
+				"registrationWithoutEmail": "Die Registrierung ist ohne E-Mail offen. Richte SMTP ein oder setze DISABLE_REGISTRATION=true.",
+				"smtpNotConfigured": "E-Mail ist nicht eingerichtet. Setze SMTP_HOST und SMTP_FROM.",
+				"smtpUnreachable": "E-Mail ist nicht verfügbar. Prüfe die SMTP-Einstellungen.",
+				"storageIncomplete": "Der Speicher ist unvollständig eingerichtet. Prüfe die S3-Einstellungen.",
+				"storageUnreachable": "Der Speicher braucht Aufmerksamkeit. Prüfe den S3-Zugriff."
 			},
 			"workspaces": "Workspaces"
 		},
 		"adminRoles": {
-			"actions": "Actions for {{name}}",
-			"allPermissions": "All permissions",
-			"builtIn": "Built-in",
-			"create": "New role",
-			"deleteTitle": "Delete {{name}}?",
+			"actions": "Aktionen für {{name}}",
+			"allPermissions": "Alle Berechtigungen",
+			"builtIn": "Integriert",
+			"create": "Neue Rolle",
+			"deleteTitle": "{{name}} löschen?",
 			"dialog": {
-				"create": "Create role",
-				"createTitle": "New role",
-				"editTitle": "Edit role",
+				"create": "Rolle anlegen",
+				"createTitle": "Neue Rolle",
+				"editTitle": "Rolle bearbeiten",
 				"name": "Name",
-				"nameHint": "Use 2–32 lowercase letters, digits, or hyphens, starting with a letter.",
-				"save": "Save"
+				"nameHint": "2–32 Kleinbuchstaben, Ziffern oder Bindestriche, beginnend mit einem Buchstaben.",
+				"save": "Speichern"
 			},
-			"edit": "Edit",
+			"edit": "Bearbeiten",
 			"groups": {
-				"instance": "Instance",
-				"users": "Users",
+				"instance": "Instanz",
+				"users": "Benutzer",
 				"workspaces": "Workspaces"
 			},
-			"listTitle": "All roles",
-			"loadError": "Roles could not be loaded.",
-			"noPermissions": "No permissions",
-			"permissionCount_one": "{{count}} permission",
-			"permissionCount_other": "{{count}} permissions",
+			"listTitle": "Alle Rollen",
+			"loadError": "Rollen konnten nicht geladen werden.",
+			"noPermissions": "Keine Berechtigungen",
+			"permissionCount_one": "{{count}} Berechtigung",
+			"permissionCount_other": "{{count}} Berechtigungen",
 			"permissions": {
-				"auditRead": "View the audit log",
-				"instanceSettings": "Change instance settings",
-				"systemRead": "View system status",
-				"usersApiKeys": "View and revoke API keys",
-				"usersCreate": "Create users",
-				"usersCredentials": "Send password reset and verification emails",
-				"usersDelete": "Delete users",
-				"usersDisable": "Deactivate and reactivate users",
-				"usersRead": "View users",
-				"usersSessions": "View and end sessions",
-				"usersUpdate": "Edit users and their roles",
-				"workspacesArchive": "Archive and restore workspaces",
-				"workspacesDelete": "Delete workspaces",
-				"workspacesManage": "Manage workspace members",
-				"workspacesRead": "View workspaces and members"
+				"auditRead": "Audit-Log anzeigen",
+				"instanceSettings": "Instanzeinstellungen ändern",
+				"systemRead": "Systemstatus anzeigen",
+				"usersApiKeys": "API-Schlüssel anzeigen und widerrufen",
+				"usersCreate": "Benutzer anlegen",
+				"usersCredentials": "E-Mails zum Zurücksetzen des Passworts und zur Bestätigung senden",
+				"usersDelete": "Benutzer löschen",
+				"usersDisable": "Benutzer deaktivieren und reaktivieren",
+				"usersRead": "Benutzer anzeigen",
+				"usersSessions": "Sitzungen anzeigen und beenden",
+				"usersUpdate": "Benutzer und ihre Rollen bearbeiten",
+				"workspacesArchive": "Workspaces archivieren und wiederherstellen",
+				"workspacesDelete": "Workspaces löschen",
+				"workspacesManage": "Workspace-Mitglieder verwalten",
+				"workspacesRead": "Workspaces und Mitglieder anzeigen"
 			},
-			"title": "Roles",
+			"title": "Rollen",
 			"toast": {
-				"created": "Role created",
-				"deleted": "Role deleted",
-				"error": "The role could not be saved.",
-				"updated": "Role updated"
+				"created": "Rolle angelegt",
+				"deleted": "Rolle gelöscht",
+				"error": "Die Rolle konnte nicht gespeichert werden.",
+				"updated": "Rolle geändert"
 			},
-			"userCount_one": "{{count}} user",
-			"userCount_other": "{{count}} users",
-			"viewUsers": "View users"
+			"userCount_one": "{{count}} Benutzer",
+			"userCount_other": "{{count}} Benutzer",
+			"viewUsers": "Benutzer anzeigen"
 		},
 		"adminSettings": {
-			"defaultRole": "Default role for new users",
-			"general": "General",
-			"instanceName": "Instance name",
-			"instanceUrl": "Instance URL",
-			"instanceUrlMissing": "Set KANEO_CLIENT_URL",
-			"integrations": "Integrations",
-			"loadError": "Couldn't load instance settings.",
-			"lockedByEnv": "Set by {{name}}",
-			"passwordRegistrationEnabled": "Email and password sign-up",
-			"registration": "Registration",
-			"registrationEnabled": "Open registration",
-			"requireEmailVerification": "Require email verification",
-			"requiresSmtp": "Requires SMTP",
-			"signInProviders": "Sign-in providers",
-			"title": "Settings",
+			"defaultRole": "Standardrolle für neue Benutzer",
+			"general": "Allgemein",
+			"instanceName": "Name der Instanz",
+			"instanceUrl": "URL der Instanz",
+			"instanceUrlMissing": "Setze KANEO_CLIENT_URL",
+			"integrations": "Integrationen",
+			"loadError": "Instanzeinstellungen konnten nicht geladen werden.",
+			"lockedByEnv": "Festgelegt durch {{name}}",
+			"passwordRegistrationEnabled": "Registrierung mit E-Mail und Passwort",
+			"registration": "Registrierung",
+			"registrationEnabled": "Offene Registrierung",
+			"requireEmailVerification": "E-Mail-Bestätigung verlangen",
+			"requiresSmtp": "Erfordert SMTP",
+			"signInProviders": "Anmeldeanbieter",
+			"title": "Einstellungen",
 			"toast": {
-				"error": "Couldn't save settings",
-				"saved": "Settings saved"
+				"error": "Einstellungen konnten nicht gespeichert werden",
+				"saved": "Einstellungen gespeichert"
 			},
-			"workspaceCreationRestricted": "Only administrators can create workspaces",
+			"workspaceCreationRestricted": "Nur Administratoren können Workspaces anlegen",
 			"workspaces": "Workspaces",
-			"save": "Save"
+			"save": "Speichern"
 		},
 		"adminWebhooks": {
-			"actions": "Actions for {{url}}",
-			"add": "Add webhook",
-			"attempts_one": "{{count}} attempt",
-			"attempts_other": "{{count}} attempts",
-			"categories": "Events",
-			"deleteTitle": "Delete webhook?",
-			"deliveries": "Recent deliveries",
-			"disabled": "Disabled",
-			"edit": "Edit webhook",
-			"empty": "No webhooks",
-			"enabled": "Enabled",
+			"actions": "Aktionen für {{url}}",
+			"add": "Webhook hinzufügen",
+			"attempts_one": "{{count}} Versuch",
+			"attempts_other": "{{count}} Versuche",
+			"categories": "Ereignisse",
+			"deleteTitle": "Webhook löschen?",
+			"deliveries": "Letzte Zustellungen",
+			"disabled": "Deaktiviert",
+			"edit": "Webhook bearbeiten",
+			"empty": "Keine Webhooks",
+			"enabled": "Aktiv",
 			"errors": {
-				"destination": "Destination blocked",
-				"disabled": "Webhook disabled",
-				"http": "HTTP error",
-				"interrupted": "Delivery interrupted",
-				"network": "Connection failed",
-				"response": "Invalid response",
-				"signing": "Signing failed",
-				"timeout": "Timed out"
+				"destination": "Ziel blockiert",
+				"disabled": "Webhook deaktiviert",
+				"http": "HTTP-Fehler",
+				"interrupted": "Zustellung unterbrochen",
+				"network": "Verbindung fehlgeschlagen",
+				"response": "Ungültige Antwort",
+				"signing": "Signieren fehlgeschlagen",
+				"timeout": "Zeitüberschreitung"
 			},
-			"failed": "Failed",
+			"failed": "Fehlgeschlagen",
 			"httpStatus": "HTTP {{status}}",
-			"loadError": "Webhooks could not be loaded.",
-			"noDeliveries": "No deliveries",
-			"pending": "Pending",
-			"rotate": "Rotate secret",
-			"rotateTitle": "Rotate signing secret?",
-			"saveError": "The webhook could not be saved.",
-			"secretTitle": "Signing secret — save it now",
-			"sendTest": "Send test",
-			"setup": "Set NOTIFICATION_SECRET_ENCRYPTION_KEY to create webhooks.",
-			"signingSecret": "Signing secret",
-			"succeeded": "Delivered",
-			"testEvent": "Test event",
-			"testQueued": "Test event queued.",
+			"loadError": "Webhooks konnten nicht geladen werden.",
+			"noDeliveries": "Keine Zustellungen",
+			"pending": "Ausstehend",
+			"rotate": "Secret erneuern",
+			"rotateTitle": "Signatur-Secret erneuern?",
+			"saveError": "Der Webhook konnte nicht gespeichert werden.",
+			"secretTitle": "Signatur-Secret – jetzt speichern",
+			"sendTest": "Test senden",
+			"setup": "Setze NOTIFICATION_SECRET_ENCRYPTION_KEY, um Webhooks anzulegen.",
+			"signingSecret": "Signatur-Secret",
+			"succeeded": "Zugestellt",
+			"testEvent": "Testereignis",
+			"testQueued": "Testereignis eingereiht.",
 			"title": "Webhooks",
 			"url": "URL",
-			"save": "Save"
+			"save": "Speichern"
 		}
 	},
 	"navigation": {
@@ -3865,9 +3868,9 @@
 			"label": "Aktive Filter",
 			"removeFilter": "Filter {{name}} entfernen",
 			"noMatches": "Keine Aufgaben passen zu deiner Suche oder deinen Filtern.",
-			"customFieldsLoading": "Loading custom-field values. Results are shown without custom-field filters.",
-			"customFieldsRefreshError": "Custom-field values could not be refreshed. Results may be out of date.",
-			"customFieldsUnavailable": "Custom-field values could not be loaded. Results are shown without custom-field filters."
+			"customFieldsLoading": "Feldwerte werden geladen. Die Ergebnisse sind noch ohne Feldfilter.",
+			"customFieldsRefreshError": "Feldwerte konnten nicht aktualisiert werden. Die Ergebnisse sind womöglich veraltet.",
+			"customFieldsUnavailable": "Feldwerte konnten nicht geladen werden. Die Ergebnisse sind ohne Feldfilter."
 		},
 		"filterMenu": {
 			"addFilter": "Filter hinzufügen…",
@@ -4090,10 +4093,10 @@
 			"loadError": "Deine Aufgaben konnten nicht geladen werden."
 		},
 		"archived": {
-			"description": "Contact an administrator to restore access.",
-			"manage": "Manage workspaces",
-			"otherWorkspaces": "Go to workspaces",
-			"title": "Workspace archived"
+			"description": "Wende dich an einen Administrator, um den Zugriff wiederherzustellen.",
+			"manage": "Workspaces verwalten",
+			"otherWorkspaces": "Zu den Workspaces",
+			"title": "Workspace archiviert"
 		}
 	},
 	"team": {
@@ -4273,7 +4276,7 @@
 			"title": "Projektmanagement,",
 			"titleAccent": "das nicht selbst zum Projekt wird.",
 			"description": "Open-Source-Projektmanagement mit Boards, Gantt-Diagrammen und GitHub-Integration. Hoste Kaneo kostenlos selbst, inklusive SSO, oder überlasse das Hosting Kaneo Cloud.",
-			"pricingCta": "See pricing",
+			"pricingCta": "Preise ansehen",
 			"appStore": "App Store"
 		},
 		"navigation": {
@@ -4377,8 +4380,8 @@
 				"description": "Vergleiche die Unterschiede bei Hosting, Lizenzierung und Arbeitsablauf."
 			},
 			"startups": {
-				"description": "What a startup needs from a tracker, and what Kaneo Cloud costs as you hire.",
-				"title": "Project management for startups"
+				"description": "Was ein Startup von einem Tracker braucht und was Kaneo Cloud kostet, wenn das Team wächst.",
+				"title": "Projektmanagement für Startups"
 			}
 		},
 		"product": {
@@ -4406,9 +4409,9 @@
 				"link": "MCP-Anleitung lesen"
 			},
 			"mobile": {
-				"answer": "Yes. Kaneo is on the App Store for iPhone and iPad, and Android is coming soon. The app is free for Kaneo Cloud accounts. Connecting it to a self-hosted server is a one-time $9.99 unlock per person, and like the rest of Kaneo, the app is open source.",
-				"link": "Download on the App Store",
-				"question": "Is there a mobile app?"
+				"answer": "Ja. Kaneo gibt es im App Store für iPhone und iPad, Android folgt bald. Für Kaneo-Cloud-Konten ist die App kostenlos. Die Verbindung zu einem selbst gehosteten Server ist eine einmalige Freischaltung für 9,99 $ pro Person, und wie der Rest von Kaneo ist die App Open Source.",
+				"link": "Im App Store laden",
+				"question": "Gibt es eine mobile App?"
 			}
 		},
 		"comparison": {
@@ -4514,13 +4517,13 @@
 				"passwordHint": "Mindestens 8 Zeichen"
 			},
 			"unlock": {
-				"buy": "Unlock for {{price}}",
-				"buyNoPrice": "Unlock",
-				"message": "Signing in to Kaneo Cloud is always included. Connecting the app to a self-hosted server is a one-time purchase that supports Kaneo's development.",
-				"nothingToRestore": "No earlier purchase was found for this store account.",
-				"restore": "Restore purchase",
-				"title": "Connect your own server",
-				"unavailable": "Purchases aren't available right now. Try again later."
+				"buy": "Für {{price}} freischalten",
+				"buyNoPrice": "Freischalten",
+				"message": "Die Anmeldung bei Kaneo Cloud ist immer inklusive. Die Verbindung der App zu einem selbst gehosteten Server ist ein einmaliger Kauf, der die Entwicklung von Kaneo unterstützt.",
+				"nothingToRestore": "Für dieses Store-Konto wurde kein früherer Kauf gefunden.",
+				"restore": "Kauf wiederherstellen",
+				"title": "Eigenen Server verbinden",
+				"unavailable": "Käufe sind gerade nicht möglich. Versuche es später erneut."
 			}
 		},
 		"invitations": {
@@ -4687,13 +4690,13 @@
 			"link": "Link",
 			"insertImage": "Bild einfügen",
 			"attachment": "Anhang",
-			"applyLink": "Apply",
-			"checklist": "Checklist",
+			"applyLink": "Übernehmen",
+			"checklist": "Checkliste",
 			"linkUrl": "URL",
-			"numberedList": "Numbered list",
-			"quote": "Quote",
-			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"numberedList": "Nummerierte Liste",
+			"quote": "Zitat",
+			"removeLink": "Link entfernen",
+			"hideKeyboard": "Tastatur ausblenden"
 		},
 		"composer": {
 			"reply": "{{name}} antworten…",
@@ -5105,19 +5108,19 @@
 				"signOutOthers": "Andere Geräte abmelden"
 			},
 			"deleteAccount": {
-				"confirm": "Delete account",
-				"confirmLabel": "Type {{email}} to confirm",
-				"description": "Permanently delete your account and its data.",
-				"modalDescription": "This permanently deletes your account and cannot be undone. Workspaces only you belong to are deleted with it. Elsewhere, your tasks stay and become unassigned, and your comments are removed.",
-				"modalTitle": "Delete your account?",
-				"noPassword": "This account has no password. Leave the field empty.",
-				"password": "Password",
-				"passwordHint": "Leave empty if you sign in without a password.",
-				"sectionTitle": "Danger zone",
-				"sessionTooOld": "For your security, enter your password, or sign out and sign in again before deleting your account.",
-				"success": "Your account was deleted",
-				"title": "Delete account",
-				"wrongPassword": "That password is not correct."
+				"confirm": "Konto löschen",
+				"confirmLabel": "Gib {{email}} zur Bestätigung ein",
+				"description": "Dein Konto und seine Daten endgültig löschen.",
+				"modalDescription": "Dein Konto wird endgültig gelöscht; das lässt sich nicht rückgängig machen. Workspaces, in denen nur du Mitglied bist, werden mitgelöscht. Anderswo bleiben deine Aufgaben erhalten und haben dann niemanden mehr zugewiesen; deine Kommentare werden entfernt.",
+				"modalTitle": "Dein Konto löschen?",
+				"noPassword": "Dieses Konto hat kein Passwort. Lass das Feld leer.",
+				"password": "Passwort",
+				"passwordHint": "Leer lassen, wenn du dich ohne Passwort anmeldest.",
+				"sectionTitle": "Gefahrenbereich",
+				"sessionTooOld": "Gib zu deiner Sicherheit dein Passwort ein oder melde dich ab und wieder an, bevor du dein Konto löschst.",
+				"success": "Dein Konto wurde gelöscht",
+				"title": "Konto löschen",
+				"wrongPassword": "Das Passwort ist nicht korrekt."
 			}
 		},
 		"notificationSettings": {

@@ -20,6 +20,7 @@ import {
   findMissingRequiredFields,
   isCustomFieldValueEmpty,
 } from "@/components/custom-fields/missing-required-fields";
+import { customFieldValueErrorKey } from "@/components/project/custom-fields/custom-field-error-key";
 import type { CustomFieldDefinition } from "@/components/project/custom-fields/types";
 import TaskDescriptionEditor from "@/components/task/task-description-editor";
 import TaskDueDatePicker from "@/components/task/task-due-date-picker";
@@ -646,10 +647,14 @@ function CreateTaskModalContent({
       if (!activeRef.current) {
         return;
       }
+      // Pegasus fork: coded field errors in the user's language.
+      const errorKey = customFieldValueErrorKey(error);
       toast.error(
-        error instanceof Error
-          ? error.message
-          : t("common:modals.createTask.createError"),
+        errorKey
+          ? t(errorKey)
+          : error instanceof Error
+            ? error.message
+            : t("common:modals.createTask.createError"),
       );
     } finally {
       submittingRef.current = false;

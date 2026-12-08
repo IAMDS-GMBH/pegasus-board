@@ -7402,6 +7402,15 @@
 								"valueRequired": {
 									"type": "string"
 								},
+								"hiddenOptionUnknown": {
+									"type": "string"
+								},
+								"hiddenDefault": {
+									"type": "string"
+								},
+								"hiddenOptionSelected": {
+									"type": "string"
+								},
 								"hubDefined": {
 									"type": "string"
 								},
@@ -7421,6 +7430,9 @@
 								"tasksHaveInvalidValues",
 								"requiredMissingValues",
 								"valueRequired",
+								"hiddenOptionUnknown",
+								"hiddenDefault",
+								"hiddenOptionSelected",
 								"hubDefined",
 								"hubManaged"
 							]

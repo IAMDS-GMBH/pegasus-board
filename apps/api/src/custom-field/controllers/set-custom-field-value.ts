@@ -197,9 +197,10 @@ async function setCustomFieldValue(
         hidden,
       ).length > 0
     ) {
-      throw new HTTPException(400, {
-        message: "Hidden options can't be selected",
-      });
+      fieldError(
+        "CUSTOM_FIELD_HIDDEN_OPTION_SELECTED",
+        "Hidden options can't be selected",
+      );
     }
 
     const [result] = await tx

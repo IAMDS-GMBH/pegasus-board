@@ -1,4 +1,3 @@
-import { HTTPException } from "hono/http-exception";
 import { isChoiceType, parseChoiceValue } from "./choice-options";
 import {
   isCustomFieldValueEmpty,
@@ -67,10 +66,6 @@ function assertValidDefaultForType(
   }
 }
 
-function badRequest(message: string): never {
-  throw new HTTPException(400, { message });
-}
-
 function assertValidHiddenOptions({
   type,
   defaultValue,
@@ -79,17 +74,26 @@ function assertValidHiddenOptions({
 }: CustomFieldDefinitionInput) {
   if (hiddenOptions.length === 0) return;
   if (!isChoiceType(type)) {
-    badRequest("Only dropdown and multiselect fields have options");
+    fieldError(
+      "CUSTOM_FIELD_OPTIONS_NOT_ALLOWED",
+      "Only dropdown and multiselect fields have options",
+    );
   }
 
   const known = new Set((options ?? []).map((option) => option.trim()));
   if (hiddenOptions.some((option) => !known.has(option))) {
-    badRequest("Hidden options must be options of this field");
+    fieldError(
+      "CUSTOM_FIELD_HIDDEN_OPTION_UNKNOWN",
+      "Hidden options must be options of this field",
+    );
   }
 
   const picked = parseChoiceValue(defaultValue ?? null, type);
   if (picked.some((option) => hiddenOptions.includes(option))) {
-    badRequest("The default can't be a hidden option");
+    fieldError(
+      "CUSTOM_FIELD_HIDDEN_DEFAULT",
+      "The default can't be a hidden option",
+    );
   }
 }
 

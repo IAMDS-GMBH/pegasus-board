@@ -1,6 +1,7 @@
 import { extractAssetIds } from "../../storage/cleanup-assets";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { fieldError } from "../../custom-field/field-error";
 import { assertMaySetValues } from "../../custom-field/hub-field-guard";
 import db from "../../database";
 import {
@@ -117,9 +118,10 @@ async function createTask({
       readOptions(field.options),
     );
     if (findNewHiddenPicks(input.value, null, field.type, hidden).length > 0) {
-      throw new HTTPException(400, {
-        message: `Custom field "${field.name}" has a hidden option selected.`,
-      });
+      fieldError(
+        "CUSTOM_FIELD_HIDDEN_OPTION_SELECTED",
+        `Custom field "${field.name}" has a hidden option selected.`,
+      );
     }
   }
 
